@@ -137,6 +137,7 @@ in
 
       postgres = {
         enable_server = true;
+        package = null;
         user = cfg.postgres.user;
         database = cfg.postgres.database;
         host = "127.0.0.1";

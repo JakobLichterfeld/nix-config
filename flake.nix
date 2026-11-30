@@ -74,7 +74,7 @@
     };
 
     teslamate = {
-      url = "github:teslamate-org/teslamate?rev=83652a688ef4ff2118572e9f48c49807e348453f"; # v4.5.0
+      url = "github:teslamate-org/teslamate?rev=536e838c361b7a0bfc71d4dd5eff8e416301d5db"; # main after v4.5.0, merge of https://github.com/teslamate-org/teslamate/pull/6024 (postgres.package = null)
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
