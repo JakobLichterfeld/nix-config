@@ -146,7 +146,6 @@ in
     ./filesystems
     #./backup
     ./homelab
-    ./postgresql-upgrade
     ./secrets
   ];
 
