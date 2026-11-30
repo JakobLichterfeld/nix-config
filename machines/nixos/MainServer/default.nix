@@ -153,7 +153,7 @@ in
   virtualisation.docker.storageDriver = "overlay2";
 
   # The major version selects the data directory; change it only via pg_upgrade.
-  services.postgresql.package = pkgs.postgresql_17;
+  services.postgresql.package = pkgs.postgresql_18;
 
   services.mover = {
     enable = true;
