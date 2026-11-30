@@ -120,6 +120,11 @@ in
         }
       ];
     };
+    # The nixpkgs module does not order the unit after PostgreSQL, even with dbBackend = "postgresql".
+    systemd.services.vaultwarden = {
+      after = [ "postgresql.target" ];
+      requires = [ "postgresql.target" ];
+    };
 
     services.caddy.virtualHosts."${cfg.url}" = {
       useACMEHost = homelab.baseDomain;
