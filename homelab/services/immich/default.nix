@@ -112,7 +112,7 @@ in
       group = cfg.group;
       mediaLocation = "${cfg.mediaDir}";
       database = {
-        port = config.services.postgresql.port;
+        port = config.services.postgresql.settings.port;
       };
       accelerationDevices = [ "/dev/dri/renderD128" ];
       # settings = {};
