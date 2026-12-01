@@ -7,7 +7,7 @@
   ...
 }:
 {
-  system.stateVersion = "22.11";
+  system.stateVersion = "26.05";
   system.autoUpgrade = {
     enable = false;
     flake = "/etc/nixos\\?submodules=1";
