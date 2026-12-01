@@ -9,22 +9,25 @@ let
   service = "matomo";
   cfg = config.homelab.services.${service};
   homelab = config.homelab;
-  customAlertsVersion = "5.3.3";
+  customAlertsVersion = "5.3.5";
 
   # CustomAlerts is a free Marketplace plugin, NOT bundled with Matomo core.
   # Matomo's in-app Marketplace installer cannot install it here because the
-  # package lives in the read-only Nix store, so we bake the ready-to-run
-  # Marketplace release into the package instead (see services.matomo.package).
+  # package lives in the read-only Nix store, so we bake the tagged GitHub
+  # release into the package instead (see services.matomo.package). The tag
+  # ships the built Vue assets, so it runs as is; the Marketplace download API
+  # does not serve every release (5.3.4 and 5.3.5 return 404 for example).
   #
   # watch for new releases https://github.com/matomo-org/plugin-CustomAlerts
   #
   # To obtain the SRI hash for a new release, replace <version> and run:
-  #   nix hash convert --hash-algo sha256 --to sri "$(nix-prefetch-url --unpack https://plugins.matomo.org/api/2.0/plugins/CustomAlerts/download/<version>)"
-  customAlertsPlugin = pkgs.fetchzip {
+  #   nix hash convert --hash-algo sha256 --to sri "$(nix-prefetch-url --unpack https://github.com/matomo-org/plugin-CustomAlerts/archive/refs/tags/<version>.tar.gz)"
+  customAlertsPlugin = pkgs.fetchFromGitHub {
     name = "matomo-plugin-CustomAlerts-${customAlertsVersion}";
-    url = "https://plugins.matomo.org/api/2.0/plugins/CustomAlerts/download/${customAlertsVersion}";
-    extension = "zip"; # download URL has no file extension, so tell fetchzip how to unpack
-    hash = "sha256-ZStdw57p3TikPL1r1OTCHVwkXS2xnI9kF65kbtMItc0=";
+    owner = "matomo-org";
+    repo = "plugin-CustomAlerts";
+    tag = customAlertsVersion;
+    hash = "sha256-bsSpCRcF3zF5UGKxBqi8dSUlq5tZ5Jh7X4y2si8k/0w=";
   };
 
   # Matomo sends mail through PHP mail() -> msmtp (see modules/email). msmtp
