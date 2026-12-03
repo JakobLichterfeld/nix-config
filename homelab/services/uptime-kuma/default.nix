@@ -14,6 +14,14 @@ in
       description = "Directory containing the persistent state data to back up";
       default = "/var/lib/private/uptime-kuma"; # real directory of the DynamicUser StateDirectory; /var/lib/uptime-kuma is only a symlink to it
     };
+    backup.servicesToManage = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ "${service}.service" ];
+      description = ''
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that kuma.db (SQLite) is not copied while it is being written.
+      '';
+    };
     url = lib.mkOption {
       type = lib.types.str;
       default = "uptime.${homelab.baseDomain}";

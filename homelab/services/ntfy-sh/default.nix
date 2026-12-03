@@ -14,6 +14,14 @@ in
       description = "Directory containing the persistent state data to back up";
       default = "/var/lib/private/ntfy-sh"; # real directory of the DynamicUser StateDirectory; /var/lib/ntfy-sh is only a symlink to it
     };
+    backup.servicesToManage = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ "${service}.service" ];
+      description = ''
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that user.db and cache-file.db (SQLite) are not copied while they are being written.
+      '';
+    };
     url = lib.mkOption {
       type = lib.types.str;
       default = "ntfy.${homelab.baseDomain}";

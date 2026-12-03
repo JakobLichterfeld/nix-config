@@ -23,8 +23,8 @@ in
       type = with lib.types; listOf str;
       default = [ "${service}.service" ];
       description = ''
-        A list of systemd service names to stop before a backup and start afterwards.
-        Defaults to the service name itself.
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that the LMDB database in ghash/ is not copied while it is being written.
       '';
     };
     url = lib.mkOption {

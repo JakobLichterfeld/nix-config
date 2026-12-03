@@ -28,6 +28,14 @@ in
       description = "Directory containing the persistent state data to back up";
       default = "/var/lib/${service}";
     };
+    backup.servicesToManage = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ "${service}.service" ];
+      description = ''
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that config/absdatabase.sqlite is not copied while it is being written.
+      '';
+    };
     audiobooksDir = lib.mkOption {
       type = lib.types.path;
       description = "Directory where the audiobook files are stored.";

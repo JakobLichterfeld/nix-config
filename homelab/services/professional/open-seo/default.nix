@@ -65,6 +65,15 @@ in
       description = "Directory containing the persistent state data to back up";
       default = "/var/lib/${service}";
     };
+    backup.servicesToManage = lib.mkOption {
+      type = with lib.types; listOf str;
+      default = [ "podman-${service}.service" ];
+      description = ''
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that the SQLite state under data/ (local D1, KV, R2, workflows) is not copied
+        while it is being written.
+      '';
+    };
     url = lib.mkOption {
       type = lib.types.str;
       default = "open-seo.${homelab.baseDomain}";

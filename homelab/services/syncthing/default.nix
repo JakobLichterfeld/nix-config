@@ -29,8 +29,8 @@ in
       type = with lib.types; listOf str;
       default = [ "${service}.service" ];
       description = ''
-        A list of systemd service names to stop before a backup and start afterwards.
-        Defaults to the service name itself.
+        A list of systemd service names to stop before a backup and start afterwards,
+        so that the index databases in index-v2/ (SQLite) are not copied while they are being written.
       '';
     };
     dataDir = lib.mkOption {
