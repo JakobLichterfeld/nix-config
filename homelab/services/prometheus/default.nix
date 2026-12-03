@@ -959,12 +959,13 @@ in
           # Admin password is read from a file so it survives a Grafana state reset
           # (Grafana applies it when the admin user is first created).
           security.admin_password = lib.mkForce "$__file{${cfg.grafana.adminPasswordFile}}";
-          # The NixOS module disables the Grafana and plugin update checks by
-          # default -- except the plugin check when declarativePlugins is unset.
-          # Plugins only ever change through nixpkgs here, so the 10-minute check
-          # is pure log noise and an unnecessary call to grafana.com.
-          analytics.check_for_plugin_updates = false;
         };
+        # Grafana does not bundle these datasource plugins but downloads them at startup, which
+        # the TeslaMate module disables on this host (plugins.preinstall_disabled); provide them from nixpkgs.
+        declarativePlugins = [
+          pkgs.grafanaPlugins.prometheus
+        ]
+        ++ lib.optionals config.services.loki.enable [ pkgs.grafanaPlugins.loki ];
         provision = {
           enable = true;
           datasources.settings.datasources =
