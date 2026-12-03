@@ -12,7 +12,7 @@ in
     stateDir = lib.mkOption {
       type = lib.types.path;
       description = "Directory containing the persistent state data to back up";
-      default = "/var/lib/uptime-kuma";
+      default = "/var/lib/private/uptime-kuma"; # real directory of the DynamicUser StateDirectory; /var/lib/uptime-kuma is only a symlink to it
     };
     url = lib.mkOption {
       type = lib.types.str;

@@ -155,6 +155,18 @@ in
       allStateDirsAndBackupPathsList = stateDirsList ++ additionalStateDirs ++ additionalPathsToBackup;
       allStateDirsAndBackupPaths = lib.concatStringsSep " " allStateDirsAndBackupPathsList;
 
+      # restic and tar store a symlink as a symlink, so a backup path that points to one
+      # (e.g. a DynamicUser StateDirectory under /var/lib) would silently back up nothing.
+      # Fail the backup instead; runs before any service is stopped.
+      failOnSymlinkedBackupPaths = ''
+        for path in ${lib.escapeShellArgs allStateDirsAndBackupPathsList}; do
+          if [ -L "$path" ]; then
+            echo "backup path $path is a symlink to $(readlink "$path"), back up its target instead" >&2
+            exit 1
+          fi
+        done
+      '';
+
       # --- Restic Exporter Dynamic Configuration ---
       # One Prometheus exporter per restic backup job; declared here so the backup
       # service owns its monitoring endpoints and Prometheus only aggregates them.
@@ -416,7 +428,8 @@ in
                 let
                   restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-local.repository}' -p ${cfg.passwordFile}";
                 in
-                preBackupCommandsToStopServicesAndStartAfter
+                failOnSymlinkedBackupPaths
+                + preBackupCommandsToStopServicesAndStartAfter
                 + ''
                   ${restic} stats || ${restic} init
                   ${restic} unlock
@@ -454,7 +467,8 @@ in
                   let
                     restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-s3.repository}' -p ${cfg.passwordFile}";
                   in
-                  preBackupCommandsToStopServicesAndStartAfter
+                  failOnSymlinkedBackupPaths
+                  + preBackupCommandsToStopServicesAndStartAfter
                   + ''
                     ${restic} stats || ${restic} init
                     ${lib.optionalString cfg.s3.useTarball ''

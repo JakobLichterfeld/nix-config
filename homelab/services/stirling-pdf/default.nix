@@ -17,7 +17,7 @@ in
     stateDir = lib.mkOption {
       type = lib.types.path;
       description = "Directory containing the persistent state data to back up";
-      default = "/var/lib/stirling-pdf";
+      default = "/var/lib/private/stirling-pdf"; # real directory of the DynamicUser StateDirectory; /var/lib/stirling-pdf is only a symlink to it
     };
     url = lib.mkOption {
       type = lib.types.str;
