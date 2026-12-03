@@ -220,7 +220,7 @@ in
               Group = "restic-exporter";
               Restart = "on-failure";
               RestartSec = 10;
-              WorkingDirectory = lib.mkDefault /tmp;
+              WorkingDirectory = lib.mkDefault "/tmp";
               CacheDirectory = "restic-exporter-${name}";
               PrivateTmp = true;
               # Hardening
@@ -306,15 +306,6 @@ in
         }
         # the generated exporter services, one per restic backup job
         resticExporterServices
-        # the nixpkgs module requires PostgreSQL but does not order the dumps after it;
-        # fixed upstream in NixOS/nixpkgs#591320 (26.11), remove after the switch
-        (lib.optionalAttrs config.services.postgresqlBackup.enable (
-          lib.listToAttrs (
-            map (
-              db: lib.nameValuePair "postgresqlBackup-${db}" { after = [ "postgresql.target" ]; }
-            ) config.services.postgresqlBackup.databases
-          )
-        ))
       ];
 
       # Restic monitoring is appended to the Prometheus configuration via NixOS

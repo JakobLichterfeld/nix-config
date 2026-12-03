@@ -49,7 +49,10 @@ in
           domain = "${config.homelab.baseDomain}";
           extraDomainNames = [ "*.${config.homelab.baseDomain}" ];
           dnsProvider = "${machinesSensitiveVars.dns.challengeProvider}";
-          dnsPropagationCheck = true;
+          # Both true only so the module emits no --dns.propagation.disable-* flag, which lego 5
+          # rejects together with --dns.propagation.wait (that one disables both checks anyway).
+          dnsAuthoritativePropagationCheck = true;
+          dnsRecursivePropagationCheck = true;
           dnsResolver = "1.1.1.1:53";
           group = acmeSharedGroup;
           environmentFile = cfg.dnsApiCredentialsFile;
@@ -57,7 +60,7 @@ in
           # observed on 2026-11-19), so Let's Encrypt intermittently fails the wildcard challenge
           # with "No TXT record found" even though lego's propagation check already passed. Skip
           # the check and give the record a fixed head start before validation instead.
-          extraLegoFlags = [ "--dns.propagation-wait=300s" ];
+          extraLegoFlags = [ "--dns.propagation.wait=300s" ];
         };
       };
     };

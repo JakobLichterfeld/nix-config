@@ -2,7 +2,6 @@
   config,
   lib,
   pkgs,
-  pkgsUnstable,
   ...
 }:
 let
@@ -10,14 +9,7 @@ let
   cfg = config.homelab.services.${service};
   cfgAlertmanager = config.homelab.services.alertmanager;
 
-  # parsedmarc comes from pkgsUnstable (decision 2026-08-13): the nixos-26.05 package
-  # is marked broken (upstream issue https://github.com/domainaware/parsedmarc/issues/464)
-  # and 9.6.0 additionally hard-pins msgraph-core==0.2.2 against the 1.4.0 that 26.05
-  # ships, so it does not even build with the broken flag overridden. The
-  # unstable 10.2.0 builds and passes the selftest below. prometheus-client
-  # must share the same interpreter, so the whole environment comes from
-  # unstable.
-  pythonEnv = pkgsUnstable.python3.withPackages (ps: [
+  pythonEnv = pkgs.python3.withPackages (ps: [
     ps.prometheus-client
     ps.parsedmarc
   ]);

@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   service = "stirling-pdf";
   cfg = config.homelab.services.${service};
@@ -54,6 +59,7 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
+      package = pkgs.stirling-pdf-free;
       environment = {
         SERVER_PORT = "${toString cfg.listenPort}";
         SYSTEM_SHOWUPDATE = "false";

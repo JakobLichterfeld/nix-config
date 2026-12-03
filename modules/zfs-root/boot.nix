@@ -72,21 +72,18 @@ in
             "rpool/nixos/empty" = "/";
           };
         };
-        boot.initrd.systemd = {
-          enable = true;
-          services.initrd-rollback-root = {
-            description = "Rollback root filesystem on each boot";
-            wantedBy = [ "initrd.target" ];
-            before = [
-              "sysroot.mount"
-            ];
-            after = [ "zfs-import-rpool.service" ];
+        boot.initrd.systemd.services.initrd-rollback-root = {
+          description = "Rollback root filesystem on each boot";
+          wantedBy = [ "initrd.target" ];
+          before = [
+            "sysroot.mount"
+          ];
+          after = [ "zfs-import-rpool.service" ];
 
-            path = [ pkgs.zfs ];
-            unitConfig.DefaultDependencies = "no";
-            serviceConfig.Type = "oneshot";
-            script = "zfs rollback -r rpool/nixos/empty@start && echo '  >> >> rollback complete << <<'";
-          };
+          path = [ pkgs.zfs ];
+          unitConfig.DefaultDependencies = "no";
+          serviceConfig.Type = "oneshot";
+          script = "zfs rollback -r rpool/nixos/empty@start && echo '  >> >> rollback complete << <<'";
         };
       })
       {

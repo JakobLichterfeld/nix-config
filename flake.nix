@@ -2,7 +2,7 @@
   description = "Configuration for MacOS and NixOS";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
     nixpkgs-unstable.url = "github:nixos/nixpkgs/nixos-unstable";
     nixpkgs-darwin-unstable.url = "github:nixos/nixpkgs/nixpkgs-unstable";
     nix-darwin-unstable = {
@@ -39,8 +39,8 @@
       flake = false;
     };
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
-      # url = "https://github.com/nix-community/home-manager/archive/release-26.05.tar.gz"; # if the above gets timeouts
+      url = "github:nix-community/home-manager/release-26.11";
+      # url = "https://github.com/nix-community/home-manager/archive/release-26.11.tar.gz"; # if the above gets timeouts
       inputs.nixpkgs.follows = "nixpkgs";
     };
     home-manager-darwin-unstable = {
@@ -64,12 +64,12 @@
     };
 
     teslamate = {
-      url = "github:teslamate-org/teslamate?rev=536e838c361b7a0bfc71d4dd5eff8e416301d5db"; # main after v4.5.0, merge of https://github.com/teslamate-org/teslamate/pull/6024 (postgres.package = null)
+      url = "github:teslamate-org/teslamate?rev=862d9ff6990094fac40c85c832b53994b869f9cc"; # main after v4.5.0, merge of https://github.com/teslamate-org/teslamate/pull/6023 (nixpkgs 26.11)
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
     teslamate-telegram-bot = {
-      url = "github:JakobLichterfeld/TeslaMate-Telegram-Bot?rev=5feba62aeb6b172eccaaf4ad83c46bbe9c890cb5"; # v1.1.1
+      url = "github:JakobLichterfeld/TeslaMate-Telegram-Bot?rev=f442950101c04ac0fca19ebc98ded3639798f18d"; # v1.1.2
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

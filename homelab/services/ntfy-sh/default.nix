@@ -12,7 +12,7 @@ in
     stateDir = lib.mkOption {
       type = lib.types.path;
       description = "Directory containing the persistent state data to back up";
-      default = "/var/lib/ntfy-sh";
+      default = "/var/lib/private/ntfy-sh"; # real directory of the DynamicUser StateDirectory; /var/lib/ntfy-sh is only a symlink to it
     };
     url = lib.mkOption {
       type = lib.types.str;
@@ -21,16 +21,6 @@ in
     listenPort = lib.mkOption {
       type = lib.types.int;
       default = 8080;
-    };
-    user = lib.mkOption {
-      type = lib.types.str;
-      default = service;
-      description = "User to run the service as";
-    };
-    group = lib.mkOption {
-      type = lib.types.str;
-      default = service;
-      description = "Group to run the service as";
     };
     homepage.name = lib.mkOption {
       type = lib.types.str;
@@ -64,8 +54,6 @@ in
   config = lib.mkIf cfg.enable {
     services.${service} = {
       enable = true;
-      user = cfg.user;
-      group = cfg.group;
       settings = {
         base-url = "https://${cfg.url}";
         listen-http = ":${toString cfg.listenPort}";
