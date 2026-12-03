@@ -1,6 +1,7 @@
 let
   jakob = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOquQ/e3s3yYUYjwk2vth18wWGTNlOmNUzjPXUzKeXZI 20231225_jakob_lichterfeld";
   MainServer = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIN864FN+RrNE1z3xYtZQlybMHfnMzos10wqOKNWYEQaF MainServer";
+  MainDev = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICUGfnXZMrs16zvYXYIRfnrwFgK4OOnfBraugRpuDtF2 MainDev"; # private and pub key pair created with sudo mkdir -p -m 700 /var/lib/agenix && sudo ssh-keygen -t ed25519 -N "" -C "MainDev" -f /var/lib/agenix/id_ed25519 (no passphrase: agenix decrypts unattended at boot)
   WslEnvDataIndexer = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIAVF6cqDNzA7b9EgRQqC8/jZgqDDp+TmejvyccObARP8 20260102_wsl_env_data_indexer"; # private and pub key pair created with ssh-keygen -t ed25519 -a 32 -C "20260102_wsl_env_data_indexer" -f ~/.ssh/id_ed25519_wsl_env_data_indexer
 in
 {
@@ -31,6 +32,10 @@ in
   "fritzboxExporterEnv.age".publicKeys = [
     jakob
     MainServer
+  ];
+  "githubRunnerPat.age".publicKeys = [
+    jakob
+    MainDev
   ];
   "grafanaAdminPassword.age".publicKeys = [
     jakob

@@ -11,6 +11,13 @@ let
   casks = import ./casks.nix;
 in
 {
+  imports = [
+    ./github-runner.nix
+    ./secrets
+  ];
+
+  age.identityPaths = [ "/var/lib/agenix/id_ed25519" ];
+
   networking = {
     hostName = machinesSensitiveVars.MainDev.hostName;
   };
