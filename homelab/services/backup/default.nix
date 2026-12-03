@@ -130,14 +130,14 @@ in
       );
       servicesToStopBeforeBackupAndStartAfterBackupStr = lib.concatStringsSep " " serviceNamesToManage;
 
-      # Commands to stop and start services
-      stopServicesCmd = "systemctl stop ${servicesToStopBeforeBackupAndStartAfterBackupStr}";
-      startServicesCmd = "systemctl start ${servicesToStopBeforeBackupAndStartAfterBackupStr}";
-      trapCmd = "trap '${startServicesCmd}' EXIT";
-
-      preBackupCommandsToStopServicesAndStartAfter = lib.optionalString (serviceNamesToManage != [ ]) ''
-        ${stopServicesCmd}
-        ${trapCmd}
+      # backupPrepareCommand runs as its own script in the unit's preStart and restic reads the
+      # files only afterwards in ExecStart, so the services are started in backupCleanupCommand
+      # (ExecStopPost), which runs after the backup and also when an earlier step failed.
+      stopServices = lib.optionalString (serviceNamesToManage != [ ]) ''
+        systemctl stop ${servicesToStopBeforeBackupAndStartAfterBackupStr}
+      '';
+      startServices = lib.optionalString (serviceNamesToManage != [ ]) ''
+        systemctl start ${servicesToStopBeforeBackupAndStartAfterBackupStr}
       '';
 
       stateDirsList = lib.attrsets.mapAttrsToList (
@@ -429,11 +429,12 @@ in
                   restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-local.repository}' -p ${cfg.passwordFile}";
                 in
                 failOnSymlinkedBackupPaths
-                + preBackupCommandsToStopServicesAndStartAfter
+                + stopServices
                 + ''
                   ${restic} stats || ${restic} init
                   ${restic} unlock
                 '';
+              backupCleanupCommand = startServices;
             };
             # restore via: `restic-appdata-local restore latest`
             # to only test the S3 backup, you can run: `restic-appdata-local restore latest --target /tmp/restic-local-test`
@@ -468,17 +469,24 @@ in
                     restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-s3.repository}' -p ${cfg.passwordFile}";
                   in
                   failOnSymlinkedBackupPaths
-                  + preBackupCommandsToStopServicesAndStartAfter
+                  + stopServices
                   + ''
                     ${restic} stats || ${restic} init
                     ${lib.optionalString cfg.s3.useTarball ''
                       ${pkgs.gnutar}/bin/tar -cf ${tarballPath} --ignore-failed-read --one-file-system ${tarExcludeFlags} ${allStateDirsAndBackupPaths}
+                      # restic only reads the finished tarball, so the services need not wait for the upload
+                      ${startServices}
                     ''}
                     ${restic} unlock
                   '';
-                backupCleanupCommand = lib.optionalString cfg.s3.useTarball ''
-                  rm ${tarballPath}
-                '';
+                # With a tarball the services were already started right after tar; startServices
+                # here only matters if backupPrepareCommand was aborted before that. It comes first
+                # so that a failing rm cannot skip it.
+                backupCleanupCommand =
+                  startServices
+                  + lib.optionalString cfg.s3.useTarball ''
+                    rm ${tarballPath}
+                  '';
               };
             # restore via: `restic-appdata-s3 restore latest`
             # to only test the S3 backup, you can run: `restic-appdata-s3 restore latest --target /tmp/restic-s3-test`
