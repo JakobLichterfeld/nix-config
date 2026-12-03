@@ -10,6 +10,38 @@ let
   service = "home-assistant";
   homelab = config.homelab;
   cfg = config.homelab.services.home-assistant;
+
+  # Since 2026.8 Home Assistant reads its HTTP settings only from .storage/http (format:
+  # homeassistant/components/http/config.py, storage version 3.1) and ignores the YAML
+  # http block. Stored configs are not validated on load, so every key HA writes must be
+  # present, including the ones left at their HA default.
+  httpStorage = pkgs.writeText "home-assistant-http-storage.json" (
+    builtins.toJSON {
+      version = 3;
+      minor_version = 1;
+      key = "http";
+      data = {
+        stable = {
+          server_port = cfg.listenPort;
+          server_host = [ "127.0.0.1" ];
+          trusted_proxies = [ "127.0.0.1/32" ];
+          use_x_forwarded_for = true;
+          # HA defaults
+          cors_allowed_origins = [ "https://cast.home-assistant.io" ];
+          use_x_frame_options = true;
+          login_attempts_threshold = -1;
+          ssl_profile = "intermediate_v6";
+          ip_ban_enabled = true;
+          # metadata only; a fixed value keeps the generated file reproducible
+          created_at = "1970-01-01T00:00:00+00:00";
+          error = null;
+          error_message = null;
+        };
+        pending = null;
+        yaml_migration_done = true;
+      };
+    }
+  );
 in
 {
   # Use the NixOS module from the same nixpkgs revision as the package, as the module relies on package internals.
@@ -106,13 +138,6 @@ in
           # Use PostgreSQL as the database backend for the recorder component
           recorder.db_url = "postgresql://@/hass"; # connect via UNIX socket using peer auth; no password needed if user matches
 
-          http = {
-            server_port = cfg.listenPort;
-            server_host = "127.0.0.1";
-            trusted_proxies = [ "127.0.0.1" ];
-            use_x_forwarded_for = true;
-          };
-
           # Includes dependencies for a basic setup
           # https://www.home-assistant.io/integrations/default_config/
           default_config = { };
@@ -139,6 +164,12 @@ in
           "script ui" = "!include scripts.yaml";
         };
     };
+
+    # Write the HTTP settings on every start so Nix stays their source of truth;
+    # changes made in the frontend are reset by the next start.
+    systemd.services.home-assistant.preStart = lib.mkAfter ''
+      install -D -m 0600 ${httpStorage} "${config.services.home-assistant.configDir}/.storage/http"
+    '';
 
     # use the PostgreSQL database for Home Assistant for improved performance and reliability
     services.postgresql = {
