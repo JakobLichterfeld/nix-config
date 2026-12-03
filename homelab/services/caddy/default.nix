@@ -21,12 +21,12 @@
       virtualHosts = {
         "http://${config.homelab.baseDomain}" = {
           extraConfig = ''
-            redir https://{host}{uri}
+            redir https://{host}{uri} 308
           '';
         };
         "http://*.${config.homelab.baseDomain}" = {
           extraConfig = ''
-            redir https://{host}{uri}
+            redir https://{host}{uri} 308
           '';
         };
       };
