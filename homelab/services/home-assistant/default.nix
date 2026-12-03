@@ -131,39 +131,41 @@ in
 
       ];
 
-      config =
-        {
-          homeassistant.time_zone = homelab.timeZone;
+      config = {
+        homeassistant.time_zone = homelab.timeZone;
 
-          # Use PostgreSQL as the database backend for the recorder component
-          recorder.db_url = "postgresql://@/hass"; # connect via UNIX socket using peer auth; no password needed if user matches
+        # Use PostgreSQL as the database backend for the recorder component
+        recorder.db_url = "postgresql://@/hass"; # connect via UNIX socket using peer auth; no password needed if user matches
 
-          # Includes dependencies for a basic setup
-          # https://www.home-assistant.io/integrations/default_config/
-          default_config = { };
+        # Includes dependencies for a basic setup
+        # https://www.home-assistant.io/integrations/default_config/
+        default_config = { };
 
-          # YAML configuration files
-          "automation nixos" = [
-            # YAML automations go here
-          ];
-          "scene nixos" = [
-            # YAML scenes go here
-          ];
-          "script nixos" = [
-            # YAML scripts go here
-          ];
-        }
-        # Include YAML files created from the UI, if these are available
-        // lib.optionalAttrs (builtins.pathExists "${cfg.stateDir}/automations.yaml") {
-          "automation ui" = "!include automations.yaml";
-        }
-        // lib.optionalAttrs (builtins.pathExists "${cfg.stateDir}/scenes.yaml") {
-          "scene ui" = "!include scenes.yaml";
-        }
-        // lib.optionalAttrs (builtins.pathExists "${cfg.stateDir}/scripts.yaml") {
-          "script ui" = "!include scripts.yaml";
-        };
+        # YAML configuration files
+        "automation nixos" = [
+          # YAML automations go here
+        ];
+        "scene nixos" = [
+          # YAML scenes go here
+        ];
+        "script nixos" = [
+          # YAML scripts go here
+        ];
+
+        # YAML files written by the UI editors; the tmpfiles rules below create them if missing
+        "automation ui" = "!include automations.yaml";
+        "scene ui" = "!include scenes.yaml";
+        "script ui" = "!include scripts.yaml";
+      };
     };
+
+    # Same initial content as Home Assistant writes into a new config directory
+    # (homeassistant/config.py); "f" only creates a missing file, an existing one is kept.
+    systemd.tmpfiles.rules = [
+      "f ${config.services.home-assistant.configDir}/automations.yaml 0600 hass hass - []"
+      "f ${config.services.home-assistant.configDir}/scenes.yaml 0600 hass hass -"
+      "f ${config.services.home-assistant.configDir}/scripts.yaml 0600 hass hass -"
+    ];
 
     # Write the HTTP settings on every start so Nix stays their source of truth;
     # changes made in the frontend are reset by the next start.
