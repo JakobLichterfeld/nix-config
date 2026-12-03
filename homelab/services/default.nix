@@ -106,6 +106,7 @@ in
     ./blocky
     ./caddy
     ./changedetection-io
+    ./falco
     ./home-assistant
     ./homepage
     ./immich

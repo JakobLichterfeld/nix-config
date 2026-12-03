@@ -150,6 +150,8 @@ in
 
       changedetection-io.enable = true;
 
+      falco.enable = true;
+
       home-assistant.enable = true;
 
       homepage = {
