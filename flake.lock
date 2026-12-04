@@ -987,17 +987,17 @@
         "treefmt-nix": "treefmt-nix_2"
       },
       "locked": {
-        "lastModified": 1796298098,
-        "narHash": "sha256-QIE3uUdc1YQ85x8EDedAttS/ZHzR2Wk1cDGXJGMy0qA=",
+        "lastModified": 1796386443,
+        "narHash": "sha256-V0L+lBFtdzBT33iOa31IXNMrM5h/L9eNEzMwoOJIHP8=",
         "owner": "teslamate-org",
         "repo": "teslamate",
-        "rev": "862d9ff6990094fac40c85c832b53994b869f9cc",
+        "rev": "f6b5eab40e58492cbb2da7ac6137ec1a22a2ca28",
         "type": "github"
       },
       "original": {
         "owner": "teslamate-org",
         "repo": "teslamate",
-        "rev": "862d9ff6990094fac40c85c832b53994b869f9cc",
+        "rev": "f6b5eab40e58492cbb2da7ac6137ec1a22a2ca28",
         "type": "github"
       }
     },
