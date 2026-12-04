@@ -243,6 +243,19 @@ in
               override.condition = "append";
             }
           ];
+          # Every activation (deploy, switch, boot) runs NixOS' user management script,
+          # which reads /etc/shadow like useradd. The script path is rebuilt from the same
+          # nixpkgs file, so it is the exact store path the activation runs: no other perl
+          # script is exempted.
+          rules."50-nixos-activation" = [
+            {
+              macro = "user_known_read_sensitive_files_activities";
+              condition = "or (proc.exepath=${pkgs.perl}/bin/perl and proc.args startswith \"-w ${
+                pkgs.path + "/nixos/modules/config/update-users-groups.pl"
+              } \")";
+              override.condition = "append";
+            }
+          ];
         };
 
         # Event details contain command lines of every user, so root only.
