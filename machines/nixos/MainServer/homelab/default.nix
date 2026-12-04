@@ -148,6 +148,8 @@ in
 
       blocky.enable = true;
 
+      castsponsorskip.enable = true;
+
       changedetection-io.enable = true;
 
       falco.enable = true;

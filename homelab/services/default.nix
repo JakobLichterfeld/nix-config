@@ -105,6 +105,7 @@ in
     ./bentopdf
     ./blocky
     ./caddy
+    ./castsponsorskip
     ./changedetection-io
     ./falco
     ./home-assistant
