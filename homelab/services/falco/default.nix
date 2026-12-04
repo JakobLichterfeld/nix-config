@@ -66,9 +66,16 @@ let
   '';
 
   # The alerts posted by the previous run whose events are no longer open, ended now.
+  # Only falco-review archives events, so their texts change from open to reviewed:
+  # Alertmanager shows the texts of this last post in the RESOLVED message.
   # $open comes from --slurpfile, so $open[0] is the array of open alerts.
   resolvedAlerts = pkgs.writeText "falco-resolved-alerts.jq" ''
-    map(select((.labels.rule_name | IN($open[0][].labels.rule_name)) | not) | .endsAt = $now)
+    map(
+      select((.labels.rule_name | IN($open[0][].labels.rule_name)) | not)
+      | .endsAt = $now
+      | .annotations.summary |= sub(", awaiting review$"; ", reviewed")
+      | .annotations.description = "Reviewed events: ${reviewedDir} on ${config.networking.hostName}"
+    )
   '';
 
   reviewDisplay = pkgs.writeText "falco-review-display.jq" ''
