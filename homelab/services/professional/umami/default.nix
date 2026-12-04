@@ -11,6 +11,10 @@ let
   homelab = config.homelab;
   recorderCacheDir = "/var/cache/${service}";
   defaultRecordApiEndpoint = "/api/record";
+  # Cache policy for the tracker and recorder scripts. They are served under fixed names without a
+  # content hash, so `immutable` (RFC 8246) does not apply: browsers keep them for 1h only, while
+  # Cloudflare's edge keeps them for 30 days and can be purged if a bad response got cached.
+  scriptCacheControl = "public, max-age=3600, s-maxage=2592000";
 in
 {
   options.homelab.services.${service} = {
@@ -234,9 +238,11 @@ in
           }
         }
 
-        # Handle the tracker script with a custom cache header (cache for 30 days (2592000s) + immutable: browsers skip revalidation entirely).
+        # Handle the tracker script with a custom cache header (see scriptCacheControl).
+        # `>` defers the header until the upstream response is written, so it replaces Umami's own
+        # Cache-Control instead of being merged with it.
         handle /${cfg.trackerScriptName} {
-          header Cache-Control "public, max-age=2592000, immutable"
+          header >Cache-Control "${scriptCacheControl}"
           reverse_proxy http://${cfg.listenAddress}:${toString cfg.listenPort} {
             header_up Host {http.reverse_proxy.upstream.hostport}
           }
@@ -261,12 +267,12 @@ in
           }
         }
 
-        # Handle the replay recorder script with a custom cache header (cache for 30 days (2592000s) + immutable: browsers skip revalidation entirely)
+        # Handle the replay recorder script with a custom cache header (see scriptCacheControl)
         # and if using a custom record API endpoint with a patched record API endpoint
         ${lib.optionalString (cfg.recordApiEndpoint != defaultRecordApiEndpoint) ''
           handle /${cfg.replayScriptName} {
             rewrite * /recorder-patched.js
-            header Cache-Control "public, max-age=2592000, immutable"
+            header >Cache-Control "${scriptCacheControl}"
             file_server {
               root ${recorderCacheDir}
             }
@@ -277,7 +283,7 @@ in
         ${lib.optionalString (cfg.recordApiEndpoint == defaultRecordApiEndpoint) ''
           handle /${cfg.replayScriptName} {
             rewrite * /recorder.js
-            header Cache-Control "public, max-age=2592000, immutable"
+            header >Cache-Control "${scriptCacheControl}"
             reverse_proxy http://${cfg.listenAddress}:${toString cfg.listenPort} {
               header_up Host {http.reverse_proxy.upstream.hostport}
             }
