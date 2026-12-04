@@ -174,6 +174,13 @@ in
       type = lib.types.int;
       default = 9093;
     };
+    # services.prometheus.alertmanager.configuration is a plain attrs option that merges
+    # shallowly, so a second module setting `route` would replace the whole route tree.
+    routes = lib.mkOption {
+      type = lib.types.listOf lib.types.attrs;
+      default = [ ];
+      description = "Child routes below the Telegram route, declared by the services owning the alerts";
+    };
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Prometheus Alertmanager";
@@ -342,6 +349,7 @@ in
             configuration = {
               route = {
                 receiver = "telegram";
+                routes = cfgAlertmanager.routes;
               };
               receivers = [
                 {
@@ -964,8 +972,7 @@ in
         # the TeslaMate module disables on this host (plugins.preinstall_disabled); provide them from nixpkgs.
         declarativePlugins = [
           pkgs.grafanaPlugins.prometheus
-        ]
-        ++ lib.optionals config.services.loki.enable [ pkgs.grafanaPlugins.loki ];
+        ] ++ lib.optionals config.services.loki.enable [ pkgs.grafanaPlugins.loki ];
         provision = {
           enable = true;
           datasources.settings.datasources =
