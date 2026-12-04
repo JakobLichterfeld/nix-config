@@ -184,18 +184,25 @@ in
               "~@privileged"
             ];
             ExecStart = pkgs.writeShellScript "patch-recorder" ''
-              for i in $(seq 1 10); do
-                if ${pkgs.curl}/bin/curl -sf \
-                  http://${cfg.listenAddress}:${toString cfg.listenPort}/recorder.js \
-                  | ${pkgs.gnused}/bin/sed 's|${defaultRecordApiEndpoint}|${cfg.recordApiEndpoint}|g' \
-                  > ${recorderCacheDir}/recorder-patched.js; then
-                  chmod 644 ${recorderCacheDir}/recorder-patched.js
-                  exit 0
-                fi
-                sleep 2
-              done
-              echo "Failed to fetch recorder.js after 10 attempts" >&2
-              exit 1
+              set -euo pipefail
+              target=${recorderCacheDir}/recorder-patched.js
+              download=$(mktemp) # PrivateTmp
+              tmp=$(mktemp ${recorderCacheDir}/recorder-patched.XXXXXX) # same filesystem as $target for an atomic mv
+              trap 'rm -f "$download" "$tmp"' EXIT
+
+              # Umami may still be starting: retry until it answers instead of racing its startup.
+              ${pkgs.curl}/bin/curl -sSf --retry 60 --retry-delay 2 --retry-all-errors \
+                -o "$download" http://${cfg.listenAddress}:${toString cfg.listenPort}/recorder.js
+
+              # Not `sed -i`: it fchown()s its output file, and SystemCallFilter (~@privileged) kills that with SIGSYS.
+              ${pkgs.gnused}/bin/sed 's|${defaultRecordApiEndpoint}|${cfg.recordApiEndpoint}|g' "$download" > "$tmp"
+
+              # Fail if the patch did not apply (empty download, or Umami renamed the endpoint string).
+              ${pkgs.gnugrep}/bin/grep -qF '${cfg.recordApiEndpoint}' "$tmp"
+
+              chmod 644 "$tmp"
+              # Atomic swap: a failed run keeps the last good file instead of truncating it.
+              mv -f "$tmp" "$target"
             '';
           };
         };
