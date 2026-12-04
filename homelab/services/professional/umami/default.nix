@@ -155,6 +155,9 @@ in
           description = "Patch Umami recorder script to use custom record api endpoint";
           after = [ "umami.service" ];
           bindsTo = [ "umami.service" ]; # Stops when umami stops
+          # A NixOS switch re-starts all active targets, so an inactive or failed patch unit is (re)run on
+          # every deploy instead of staying stale until umami restarts (umami.wants only covers umami starts).
+          wantedBy = [ "multi-user.target" ];
           serviceConfig = {
             Type = "oneshot";
             RemainAfterExit = true;
