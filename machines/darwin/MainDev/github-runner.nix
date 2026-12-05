@@ -67,6 +67,12 @@ in
     extraPackages = [
       pkgs.yq-go # subosito/flutter-action reads flutter-version-file with `yq eval` (mikefarah syntax); macOS ships no yq
       pkgs.gnupg # codecov/codecov-action verifies its CLI download with gpg; macOS ships no gpg
+      pkgs.treefmt
+      pkgs.shellcheck
+      pkgs.shfmt
+      pkgs.prettier
+      pkgs.clang-tools # clang-format
+      pkgs.ruff
     ];
     # Workaround: nix-darwin's github-runner service.nix sets `KeepAlive = { Crashed = false; } // mkIf cfg.ephemeral { … }`;
     # `//` copies mkIf's `_type`/`condition` into the attrset, so with ephemeral = false the whole KeepAlive is discarded
