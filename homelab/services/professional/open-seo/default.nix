@@ -231,6 +231,10 @@ in
         "nss-lookup.target"
       ];
       wants = [ "network-online.target" ];
+      # The app exits with 143 (128 + SIGTERM) on a regular stop and podman passes
+      # that on as the unit's exit code; without this every deliberate stop, e.g.
+      # by a backup, leaves the unit failed and fires SystemdUnitFailed.
+      serviceConfig.SuccessExitStatus = [ 143 ];
     };
 
     services.caddy.virtualHosts."${cfg.url}" = {
