@@ -431,7 +431,6 @@ in
                 failOnSymlinkedBackupPaths
                 + stopServices
                 + ''
-                  ${restic} stats || ${restic} init
                   ${restic} unlock
                 '';
               backupCleanupCommand = startServices;
@@ -471,7 +470,6 @@ in
                   failOnSymlinkedBackupPaths
                   + stopServices
                   + ''
-                    ${restic} stats || ${restic} init
                     ${lib.optionalString cfg.s3.useTarball ''
                       ${pkgs.gnutar}/bin/tar -cf ${tarballPath} --ignore-failed-read --one-file-system ${tarExcludeFlags} ${allStateDirsAndBackupPaths}
                       # restic only reads the finished tarball, so the services need not wait for the upload
