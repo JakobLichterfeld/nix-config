@@ -429,10 +429,10 @@ in
                   restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-local.repository}' -p ${cfg.passwordFile}";
                 in
                 failOnSymlinkedBackupPaths
-                + stopServices
                 + ''
                   ${restic} unlock
-                '';
+                ''
+                + stopServices;
               backupCleanupCommand = startServices;
             };
             # restore via: `restic-appdata-local restore latest`
@@ -468,6 +468,9 @@ in
                     restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-s3.repository}' -p ${cfg.passwordFile}";
                   in
                   failOnSymlinkedBackupPaths
+                  + ''
+                    ${restic} unlock
+                  ''
                   + stopServices
                   + ''
                     ${lib.optionalString cfg.s3.useTarball ''
@@ -475,7 +478,6 @@ in
                       # restic only reads the finished tarball, so the services need not wait for the upload
                       ${startServices}
                     ''}
-                    ${restic} unlock
                   '';
                 # With a tarball the services were already started right after tar; startServices
                 # here only matters if backupPrepareCommand was aborted before that. It comes first
