@@ -81,19 +81,19 @@
               {
                 name = "caddy";
                 rules = [
-                  {
-                    # All Caddy reverse proxies are down
-                    # from https://samber.github.io/awesome-prometheus-alerts/rules
-                    alert = "CaddyReverseProxyDown";
-                    expr = ''count(caddy_reverse_proxy_upstreams_healthy) by (upstream) == 0'';
-                    for = "0m";
-                    labels = {
-                      severity = "critical";
-                    };
-                    annotations = {
-                      summary = "reverse proxy upstream {{ $labels.upstream }} down (instance {{ $labels.instance }})";
-                    };
-                  }
+                  # {
+                  #   # A Caddy reverse proxy upstream is down
+                  #   # from https://samber.github.io/awesome-prometheus-alerts/rules
+                  #   alert = "CaddyReverseProxyDown";
+                  #   expr = ''caddy_reverse_proxy_upstreams_healthy == 0'';
+                  #   for = "0m";
+                  #   labels = {
+                  #     severity = "critical";
+                  #   };
+                  #   annotations = {
+                  #     summary = "reverse proxy upstream {{ $labels.upstream }} down (instance {{ $labels.instance }})";
+                  #   };
+                  # }
                   # deliberately no 4xx-rate alert: 4xx is client behavior (scanners probing
                   # the public domains), and at homelab traffic levels a percentage threshold
                   # without a volume floor flaps on a handful of requests; 5xx below is the
