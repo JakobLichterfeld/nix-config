@@ -167,6 +167,19 @@ in
         done
       '';
 
+      # backupPrepareCommand runs as a script of its own, without the `set -e` of the unit's
+      # preStart: abort at the first failing command, not only when the last one fails.
+      exitOnError = ''
+        set -e
+      '';
+
+      # No -r/-p: the restic module sets RESTIC_REPOSITORY and RESTIC_PASSWORD_FILE in the
+      # environment of the backup unit, which also applies to preStart, where this runs.
+      # Exit code 10 is a repository that does not exist yet; `initialize` creates it later.
+      unlockRepository = ''
+        ${pkgs.restic}/bin/restic unlock || [ $? -eq 10 ]
+      '';
+
       # --- Restic Exporter Dynamic Configuration ---
       # One Prometheus exporter per restic backup job; declared here so the backup
       # service owns its monitoring endpoints and Prometheus only aggregates them.
@@ -424,15 +437,7 @@ in
               ];
               exclude = excludePaths;
               paths = allStateDirsAndBackupPathsList;
-              backupPrepareCommand =
-                let
-                  restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-local.repository}' -p ${cfg.passwordFile}";
-                in
-                failOnSymlinkedBackupPaths
-                + ''
-                  ${restic} unlock
-                ''
-                + stopServices;
+              backupPrepareCommand = exitOnError + failOnSymlinkedBackupPaths + unlockRepository + stopServices;
               backupCleanupCommand = startServices;
             };
             # restore via: `restic-appdata-local restore latest`
@@ -464,17 +469,14 @@ in
                 exclude = excludePaths;
                 paths = if cfg.s3.useTarball then [ tarballPath ] else allStateDirsAndBackupPathsList;
                 backupPrepareCommand =
-                  let
-                    restic = "${pkgs.restic}/bin/restic -r '${config.services.restic.backups.appdata-s3.repository}' -p ${cfg.passwordFile}";
-                  in
-                  failOnSymlinkedBackupPaths
-                  + ''
-                    ${restic} unlock
-                  ''
+                  exitOnError
+                  + failOnSymlinkedBackupPaths
+                  + unlockRepository
                   + stopServices
                   + ''
                     ${lib.optionalString cfg.s3.useTarball ''
-                      ${pkgs.gnutar}/bin/tar -cf ${tarballPath} --ignore-failed-read --one-file-system ${tarExcludeFlags} ${allStateDirsAndBackupPaths}
+                      # 1: files changed while being read, e.g. of services that keep running
+                      ${pkgs.gnutar}/bin/tar -cf ${tarballPath} --ignore-failed-read --one-file-system ${tarExcludeFlags} ${allStateDirsAndBackupPaths} || [ $? -eq 1 ]
                       # restic only reads the finished tarball, so the services need not wait for the upload
                       ${startServices}
                     ''}
