@@ -850,7 +850,7 @@ in
                             expr = ''probe_success{instance="${t.target}", module="${t.module}"} == 0'';
                             for = "5m";
                             labels = {
-                              severity = t.labels.severityLevel or "warning";
+                              severity = t.labels.severity or "warning";
                               service = t.labels.service or "unknown";
                               probe = t.module;
                               environment = t.labels.environment or "prod";
