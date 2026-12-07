@@ -117,17 +117,22 @@ in
         path: "--exclude=${lib.escapeShellArg path}"
       ) excludePaths;
 
+      # the enabled services whose systemd units the backups stop, e.g. open-seo with
+      # podman-open-seo.service
+      servicesWithUnitsToManage = lib.attrsets.filterAttrs (
+        name: value: value ? "backup" && value.backup ? "servicesToManage" && value.enable
+      ) hl.services;
+
       # read the 'servicesToManage' lists from all enabled services
       # and merge them into a single flat list.
       serviceNamesToManage = lib.flatten (
-        lib.attrsets.mapAttrsToList (
-          name: value:
-          if (value ? "backup" && value.backup ? "servicesToManage" && value.enable) then
-            value.backup.servicesToManage
-          else
-            [ ]
-        ) hl.services
+        lib.attrsets.mapAttrsToList (name: value: value.backup.servicesToManage) servicesWithUnitsToManage
       );
+
+      # the backup jobs that stop the services, see backupPrepareCommand
+      backupJobsStoppingServices =
+        lib.optional cfg.local.enable "appdata-local"
+        ++ lib.optional cfg.s3.enable "appdata-s3";
       servicesToStopBeforeBackupAndStartAfterBackupStr = lib.concatStringsSep " " serviceNamesToManage;
 
       # backupPrepareCommand runs as its own script in the unit's preStart and restic reads the
@@ -342,54 +347,78 @@ in
         ruleFiles = [
           (pkgs.writeText "restic.rules.yml" (
             builtins.toJSON {
-              groups = [
-                {
-                  name = "restic";
-                  rules = [
-                    {
-                      alert = "ResticBackupCheckFailed";
-                      expr = ''restic_check_status{job=~"restic-exporter-.*"} == 0'';
-                      for = "10m";
-                      labels = {
-                        severity = "critical";
-                      };
-                      annotations = {
-                        summary = "Restic backup check failed for {{ $labels.job }} (instance {{ $labels.instance }})";
-                      };
-                    }
-                    {
-                      # the failure alerts only fire when a run fails; if the timer silently
-                      # stops running nothing fails, so alert on the age of the newest snapshot.
-                      # 3 days tolerates the daily schedule plus the 12h S3 exporter refresh lag.
-                      alert = "ResticBackupTooOld";
-                      # max over the snapshot groups: the exporter reports one series per
-                      # host/paths/tags combination, so every change to the backup path set
-                      # (e.g. adding a service) freezes the previous group's timestamp
-                      # forever. Without the aggregation those retired groups age past the
-                      # threshold and fire an alert that can never resolve.
-                      expr = ''time() - max by (instance, job, client_hostname) (restic_backup_timestamp{job=~"restic-exporter-.*"}) > 3 * 24 * 3600'';
-                      for = "1h";
-                      labels = {
-                        severity = "critical";
-                      };
-                      annotations = {
-                        summary = "restic backup for {{ $labels.job }} older than 3 days (instance {{ $labels.instance }})";
-                      };
-                    }
-                    {
-                      alert = "ResticBackupFailed";
-                      expr = ''restic_backup_last_status{job=~"restic-exporter-.*", result="failed"} == 1'';
-                      for = "10m";
-                      labels = {
-                        severity = "critical";
-                      };
-                      annotations = {
-                        summary = "Restic backup failed for {{ $labels.job }} (instance {{ $labels.instance }})";
-                      };
-                    }
-                  ];
-                }
-              ];
+              groups =
+                [
+                  {
+                    name = "restic";
+                    rules = [
+                      {
+                        alert = "ResticBackupCheckFailed";
+                        expr = ''restic_check_status{job=~"restic-exporter-.*"} == 0'';
+                        for = "10m";
+                        labels = {
+                          severity = "critical";
+                        };
+                        annotations = {
+                          summary = "Restic backup check failed for {{ $labels.job }} (instance {{ $labels.instance }})";
+                        };
+                      }
+                      {
+                        # the failure alerts only fire when a run fails; if the timer silently
+                        # stops running nothing fails, so alert on the age of the newest snapshot.
+                        # 3 days tolerates the daily schedule plus the 12h S3 exporter refresh lag.
+                        alert = "ResticBackupTooOld";
+                        # max over the snapshot groups: the exporter reports one series per
+                        # host/paths/tags combination, so every change to the backup path set
+                        # (e.g. adding a service) freezes the previous group's timestamp
+                        # forever. Without the aggregation those retired groups age past the
+                        # threshold and fire an alert that can never resolve.
+                        expr = ''time() - max by (instance, job, client_hostname) (restic_backup_timestamp{job=~"restic-exporter-.*"}) > 3 * 24 * 3600'';
+                        for = "1h";
+                        labels = {
+                          severity = "critical";
+                        };
+                        annotations = {
+                          summary = "restic backup for {{ $labels.job }} older than 3 days (instance {{ $labels.instance }})";
+                        };
+                      }
+                      {
+                        alert = "ResticBackupFailed";
+                        expr = ''restic_backup_last_status{job=~"restic-exporter-.*", result="failed"} == 1'';
+                        for = "10m";
+                        labels = {
+                          severity = "critical";
+                        };
+                        annotations = {
+                          summary = "Restic backup failed for {{ $labels.job }} (instance {{ $labels.instance }})";
+                        };
+                      }
+                    ];
+                  }
+                ]
+                ++ lib.optional (servicesWithUnitsToManage != { } && backupJobsStoppingServices != [ ]) {
+                  # Fires while a backup job runs and the service's units are stopped, so not
+                  # before the stop and, with s3.useTarball, not after the restart right after
+                  # tar; the Alertmanager inhibition mutes the service's other alerts meanwhile.
+                  # max_over_time keeps the signal 5 min past the restart, longer than the
+                  # windows of the muted rules (e.g. the 3 min rate of the Caddy 5xx alert).
+                  name = "backup-stops";
+                  rules = lib.mapAttrsToList (serviceName: homelabService: {
+                    alert = "ServiceIntentionallyStopped";
+                    expr = ''max_over_time((max(node_systemd_unit_state{name=~"${
+                      lib.concatMapStringsSep "|" (
+                        unit: builtins.replaceStrings [ "." ] [ "\\\\." ] unit
+                      ) homelabService.backup.servicesToManage
+                    }", state="inactive"}) * on() max(node_systemd_unit_state{name=~"restic-backups-(${lib.concatStringsSep "|" backupJobsStoppingServices})\\.service", state=~"activating|deactivating"}))[5m:30s]) == 1'';
+                    labels = {
+                      service = serviceName;
+                      severity = "info";
+                    };
+                    annotations = {
+                      summary = "${serviceName} is stopped on purpose by a backup";
+                    };
+                  }) servicesWithUnitsToManage;
+                };
             }
           ))
         ];

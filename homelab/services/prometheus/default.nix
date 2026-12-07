@@ -265,9 +265,26 @@ in
             #   };
             # };
             (lib.pipe config.homelab.services [
-              (lib.filterAttrs (_: s: s.enable or false))
+              (lib.filterAttrs (_: homelabService: homelabService.enable or false))
               (lib.mapAttrsToList (
-                _: s: if s ? prometheus && s.prometheus ? scrapeConfig then s.prometheus.scrapeConfig else null
+                serviceName: homelabService:
+                if homelabService ? prometheus && homelabService.prometheus ? scrapeConfig then
+                  # label the targets with their homelab service, so that alerts of the job
+                  # (e.g. TargetDown) match the service, e.g. in the Alertmanager inhibition
+                  homelabService.prometheus.scrapeConfig
+                  // lib.optionalAttrs (homelabService.prometheus.scrapeConfig ? static_configs) {
+                    static_configs = map (
+                      c:
+                      c
+                      // {
+                        labels = (c.labels or { }) // {
+                          service = serviceName;
+                        };
+                      }
+                    ) homelabService.prometheus.scrapeConfig.static_configs;
+                  }
+                else
+                  null
               ))
               (lib.filter (cfg: cfg != null))
             ])
@@ -349,9 +366,27 @@ in
             configuration = {
               route = {
                 receiver = "telegram";
-                routes = cfgAlertmanager.routes;
+                routes = [
+                  {
+                    # the stop signal only feeds the inhibition below and is never notified
+                    matchers = [ ''alertname="ServiceIntentionallyStopped"'' ];
+                    receiver = "null";
+                  }
+                ] ++ cfgAlertmanager.routes;
               };
+              # A deliberately stopped service is expected to be unreachable: whoever stops it
+              # fires ServiceIntentionallyStopped with its service label, which mutes every other
+              # alert of that service. Faults of the stop itself (e.g. SystemdUnitFailed) carry no
+              # service label and are still notified.
+              inhibit_rules = [
+                {
+                  source_matchers = [ ''alertname="ServiceIntentionallyStopped"'' ];
+                  target_matchers = [ ''alertname!="ServiceIntentionallyStopped"'' ];
+                  equal = [ "service" ];
+                }
+              ];
               receivers = [
+                { name = "null"; }
                 {
                   name = "telegram";
                   telegram_configs = [
