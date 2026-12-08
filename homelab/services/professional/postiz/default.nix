@@ -457,6 +457,12 @@ in
                 NEXT_PUBLIC_POLOTNO = "";
                 API_LIMIT = "30";
 
+                # === Telemetry
+                # Prisma CLI usage reporting and update check
+                CHECKPOINT_DISABLE = "1";
+                # pm2 version check on daemon start
+                PM2_DISCRETE_MODE = "true";
+
                 # === Payment / Stripe Settings
                 FEE_AMOUNT = "0.05";
 
