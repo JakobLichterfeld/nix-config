@@ -4,7 +4,7 @@
   { name = "antigravity"; } # Google AI Coding Agent IDE
   { name = "codex"; } # OpenAI's coding agent
   { name = "claude-code"; }
-  { name = "cursor"; }
+  { name = "grok-build-app"; } # formerly Cursor
   { name = "cursor-cli"; }
   { name = "copilot-for-xcode"; }
   { name = "ollama-app"; } # Ollama: Local LLM inference
