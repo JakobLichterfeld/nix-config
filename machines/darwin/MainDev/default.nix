@@ -1,4 +1,5 @@
 {
+  config,
   inputs,
   pkgs,
   lib,
@@ -12,6 +13,7 @@ let
 in
 {
   imports = [
+    ../../../modules/darwin/spotlight-exclusions
     ./github-runner.nix
     ./secrets
   ];
@@ -27,6 +29,27 @@ in
     masApps = masApps;
     brews = brews;
     casks = casks;
+  };
+
+  # Indexing the repositories costs CPU time on every dependency install and build, and what
+  # the coding agents record should not show up in searches. A folder that does not exist,
+  # because its agent is not installed, is skipped.
+  system.spotlightExclusions = {
+    enable = true;
+    directories =
+      map (directory: "${config.users.users.${config.system.primaryUser}.home}/${directory}")
+        [
+          "development/repos"
+          ".claude"
+          ".codex"
+          ".copilot"
+          ".cursor"
+          ".gemini"
+          ".local/share/opencode"
+          "Library/Application Support/Claude" # browser caches and local storage
+          "Library/Application Support/Codex" # browser caches and local storage
+          "Library/Application Support/Cursor" # browser caches and local storage
+        ];
   };
 
   environment.systemPackages =
