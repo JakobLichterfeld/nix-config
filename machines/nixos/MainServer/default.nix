@@ -34,7 +34,6 @@ in
       "net.core.rmem_max" = 7500000; # The maximum receive socket buffer size in bytes.
       "net.core.wmem_max" = 7500000; # The maximum send socket buffer size in bytes
     };
-    zfs.forceImportRoot = true;
     kernelParams = [
       "consoleblank=60"
       "acpi_enforce_resources=lax"
