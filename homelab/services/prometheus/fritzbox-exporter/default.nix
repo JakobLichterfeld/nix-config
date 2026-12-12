@@ -76,7 +76,7 @@ in
         src = fetchFromGitHub {
           owner = "sberk42";
           repo = "fritzbox_exporter";
-          rev = "10a9fc0d27760f06f2c424e6e3bf8c8468d61c78";
+          rev = "5c92200cf053b417779c8e9e0b3e9058347bab45";
           /*
             On Dev machine from the repository root, determine this hash without
             building MainServer. The command reads `rev` from this file:
@@ -86,7 +86,7 @@ in
 
             Copy the reported hash to `sha256` and commit it.
           */
-          sha256 = "sha256-POB1Df6a5JHw9PnljCyhSJkv1x/p5fOSgNulrYu6BEg=";
+          sha256 = "sha256-YHll+RWh+iAICkukeZEgZps072emmvnkWv8anhA0eW4=";
         };
 
         /*
