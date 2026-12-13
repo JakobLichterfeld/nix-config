@@ -278,7 +278,7 @@ in
 
       owntracks-recorder.enable = true;
 
-      pairdrop.enable = true;
+      pairdrop.enable = false;
 
       paperless.enable = true;
 
