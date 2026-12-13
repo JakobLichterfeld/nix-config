@@ -99,4 +99,5 @@
   # AI
   { name = "chatgpt"; } # ChatGPT desktop app
   { name = "claude"; } # Claude AI desktop app
+  { name = "openwhispr"; } # Privacy-first voice-to-text dictation with AI agents
 ]
