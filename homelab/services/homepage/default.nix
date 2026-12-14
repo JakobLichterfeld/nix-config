@@ -283,7 +283,7 @@ in
           homepageServices =
             x:
             (lib.attrsets.filterAttrs (
-              name: value: value ? homepage && value.homepage.category == x
+              name: value: (value.enable or false) && value ? homepage && value.homepage.category == x
             ) homelab.services);
 
           extraServicesByCategory =
