@@ -55,6 +55,15 @@ in
             redir https://{host}{uri} 308
           '';
         };
+        # Without an HTTPS catch-all Caddy answers a subdomain that has no virtual host
+        # (removed service, typo) with an empty 200, so every monitor reports it healthy.
+        # Caddy matches the most specific host first, so service virtual hosts still win.
+        "*.${config.homelab.baseDomain}" = {
+          useACMEHost = config.homelab.baseDomain;
+          extraConfig = ''
+            respond 404
+          '';
+        };
       };
     };
 
