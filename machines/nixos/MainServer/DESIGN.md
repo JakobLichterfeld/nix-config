@@ -41,7 +41,7 @@ Swap is defined as a 4 GB ZFS volume on the NVMe. Sufficient due to 32 GB RAM,
 - **Media/data layer** on `/mnt/data1`
 - Exposed merged view via MergerFS (`/mnt/user`)
 - [`mergerfs-uncache.py`](../../../modules/mover/mergerfs-uncache.py) periodically moves files from cache to data
-- Runs daily, with systemd integration and error notification via [`tg-notify`](../../../modules/tg-notify/default.nix)
+- Runs daily, with systemd integration and error notification via the Prometheus alert [`SystemdUnitFailed`](../../../homelab/services/prometheus/default.nix)
 
 ## Security and Secrets
 

@@ -130,7 +130,7 @@ in
   };
 
   age.secrets.telegramCredentials = {
-    file = secretsBasePath + /telegramCredentials.age; # content is the telegram BOT_TOKEN and CHAT_ID according to modules/tg-notify
+    file = secretsBasePath + /telegramCredentials.age; # content is the telegram BOT_TOKEN and CHAT_ID according to alertmanager
     # cd secrets && EDITOR=nano nix --experimental-features 'nix-command flakes' run github:ryantm/agenix -- -e telegramCredentials.age
   };
 

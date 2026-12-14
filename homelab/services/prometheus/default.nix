@@ -16,11 +16,51 @@ let
   # provisioning (folderUid) and the Caddy redirect below.
   grafanaDashboardFolderUid = "prometheus_folder";
 
+  # Stable UID of the Loki data source: single source of truth for the data source
+  # provisioning and for links into Grafana Explore.
+  grafanaLokiDatasourceUid = "loki";
+
+  # Grafana Explore link showing the journal of one systemd unit (last 24h) in Loki.
+  # `unit` is a Prometheus template expression yielding the unit name. The journal is
+  # shipped by Alloy with the labels job="systemd-journal" and unit (see ../loki).
+  # Escaping: `js` makes the name safe inside the JSON string (unit names may contain
+  # backslashes, e.g. \x2d), `urlquery` inside the URL; the backtick LogQL string
+  # keeps such backslashes literal.
+  grafanaJournalUrl =
+    unit:
+    let
+      placeholder = "UNITPLACEHOLDER"; # alphanumeric, so escapeURL leaves it untouched
+      panes = builtins.toJSON {
+        a = {
+          datasource = grafanaLokiDatasourceUid;
+          queries = [
+            {
+              refId = "A";
+              datasource = {
+                type = "loki";
+                uid = grafanaLokiDatasourceUid;
+              };
+              expr = "{job=\"systemd-journal\", unit=`${placeholder}`}";
+            }
+          ];
+          range = {
+            from = "now-24h";
+            to = "now";
+          };
+        };
+      };
+    in
+    "https://${cfgGrafana.url}/explore?schemaVersion=1&orgId=1&panes="
+    + builtins.replaceStrings [ placeholder ] [ "{{ ${unit} | js | urlquery }}" ] (
+      lib.strings.escapeURL panes
+    );
+
 in
 {
   # FritzBox Exporter
   imports = [
     ./fritzbox-exporter
+    ./zpool-status-metrics
   ];
   options.homelab.services.${service} = {
     enable = lib.mkEnableOption {
@@ -42,6 +82,14 @@ in
     nodeExporter.listenPort = lib.mkOption {
       type = lib.types.int;
       default = 9100;
+    };
+    nodeExporter.textfileDirectory = lib.mkOption {
+      type = lib.types.path;
+      default = "/var/lib/prometheus-node-exporter-textfiles";
+      description = ''
+        Directory read by the textfile collector of the node exporter. Modules that
+        produce metrics without an exporter of their own write a *.prom file here.
+      '';
     };
     mqttExporter.listenPort = lib.mkOption {
       type = lib.types.int;
@@ -413,6 +461,7 @@ in
                         {{ end }}{{ if .Annotations.description }}📖 {{ .Annotations.description | html }}
                         {{ end }}{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "severity") (ne .Name "instance") }}🏷 {{ .Name }}: <code>{{ .Value | html }}</code>
                         {{ end }}{{ end }}{{ if .GeneratorURL }}🔗 <a href="{{ .GeneratorURL | html }}">Source</a>
+                        {{ end }}{{ if .Annotations.logs_url }}📜 <a href="{{ .Annotations.logs_url | html }}">Logs</a>
                         {{ end }}{{ end }}
                       '';
                     }
@@ -445,8 +494,10 @@ in
                 "netdev" # Collect network device statistics
                 "time" # Collect system time statistics
                 "systemd" # Collect systemd statistics
+                "textfile" # Collect metrics from *.prom files in the textfile directory
               ];
               extraFlags = [
+                "--collector.textfile.directory=${cfg.nodeExporter.textfileDirectory}"
                 "--collector.ethtool" # Collect ethtool statistics
                 "--collector.softirqs" # Collect softirq statistics
                 "--collector.tcpstat" # Collect TCP statistics
@@ -521,9 +572,15 @@ in
                           labels = {
                             severity = "warning";
                           };
-                          annotations = {
-                            summary = "systemd unit {{ $labels.name }} failed (instance {{ $labels.instance }})";
-                          };
+                          annotations =
+                            {
+                              summary = "systemd unit {{ $labels.name }} failed (instance {{ $labels.instance }})";
+                            }
+                            # the alert only carries metric labels, so the journal of the failed
+                            # unit is linked instead of attached
+                            // lib.optionalAttrs (config.services.loki.enable && config.services.grafana.enable) {
+                              logs_url = grafanaJournalUrl "$labels.name";
+                            };
                         }
                         {
                           # CPU load is > 80%
@@ -1029,7 +1086,7 @@ in
               {
                 name = "Loki";
                 type = "loki";
-                uid = "loki"; # pinned so provisioned dashboards can reference it stably
+                uid = grafanaLokiDatasourceUid; # pinned so provisioned dashboards can reference it stably
                 access = "proxy";
                 url = "http://127.0.0.1:${toString config.services.loki.configuration.server.http_listen_port}";
               }
@@ -1051,6 +1108,10 @@ in
           ];
         };
       };
+
+      # Directory of the node exporter's textfile collector; world-readable so the
+      # exporter's unprivileged user can read the files written by root-run producers
+      systemd.tmpfiles.rules = [ "d ${cfg.nodeExporter.textfileDirectory} 0755 root root -" ];
 
       # Prometheus
       services.caddy.virtualHosts."${cfg.url}" = {

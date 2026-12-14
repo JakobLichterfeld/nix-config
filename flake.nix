@@ -194,7 +194,6 @@
               ./modules/mover
               ./modules/nvme-thermal-management
               ./modules/tailscale
-              ./modules/tg-notify
               ./modules/zerotier
 
               agenix.nixosModules.default

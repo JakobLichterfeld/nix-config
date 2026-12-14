@@ -220,11 +220,6 @@ in
     credentialsFile = config.age.secrets.deadmanPingEnvMainServer.path;
   };
 
-  tg-notify = {
-    enable = true;
-    credentialsFile = config.age.secrets.telegramCredentials.path;
-  };
-
   # Swap fills monotonically over uptime: the kernel only ever pages
   # anonymous memory back in on access, never proactively, so cold pages
   # from idle containers accumulate until a reboot. This reclaims them
