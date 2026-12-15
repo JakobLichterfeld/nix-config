@@ -20,5 +20,12 @@
       '';
       example = lib.literalExpression "[ ./secrets/service-env.enc ]";
     };
+
+    blackbox = import ./blackbox.nix { inherit lib; };
+
+    mkBlackboxTargetsOption = args: import ./options/blackboxTargets.nix ({ inherit lib; } // args);
+
+    mkAdditionalPathsToBackupOption =
+      args: import ./options/backupAdditionalPathsToBackup.nix ({ inherit lib; } // args);
   };
 }

@@ -206,41 +206,41 @@ in
       type = lib.types.str;
       default = "System Services";
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
       defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
         [
-          (blackbox.mkHttpTarget "prometheus" "localhost:${toString cfg.listenPort}" "internal")
-          (blackbox.mkHttpTargetCritical "alertmanager" "localhost:${toString cfgAlertmanager.listenPort}"
+          (homelabLib.blackbox.mkHttpTarget "prometheus" "localhost:${toString cfg.listenPort}" "internal")
+          (homelabLib.blackbox.mkHttpTargetCritical "alertmanager"
+            "localhost:${toString cfgAlertmanager.listenPort}"
             "internal"
           )
-          (blackbox.mkHttpTarget "node_exporter" "localhost:${toString cfg.nodeExporter.listenPort}"
+          (homelabLib.blackbox.mkHttpTarget "node_exporter"
+            "localhost:${toString cfg.nodeExporter.listenPort}"
             "internal"
           )
-          (blackbox.mkHttpTarget "zfs_exporter" "localhost:${toString cfg.zfsExporter.listenPort}" "internal")
-          (blackbox.mkHttpTarget "smartctl_exporter" "localhost:${toString cfg.smartctlExporter.listenPort}"
+          (homelabLib.blackbox.mkHttpTarget "zfs_exporter" "localhost:${toString cfg.zfsExporter.listenPort}"
             "internal"
           )
-          (blackbox.mkHttpTargetCritical "blackbox_exporter"
+          (homelabLib.blackbox.mkHttpTarget "smartctl_exporter"
+            "localhost:${toString cfg.smartctlExporter.listenPort}"
+            "internal"
+          )
+          (homelabLib.blackbox.mkHttpTargetCritical "blackbox_exporter"
             "localhost:${toString cfg.blackboxExporter.listenPort}"
             "internal"
           )
         ]
         ++ lib.optional config.services.mosquitto.enable (
-          blackbox.mkHttpTarget "mqtt_exporter" "127.0.0.1:${toString cfg.mqttExporter.listenPort}"
+          homelabLib.blackbox.mkHttpTarget "mqtt_exporter" "127.0.0.1:${toString cfg.mqttExporter.listenPort}"
             "internal" # as the MQTT exporter does only resolve localhost on ipv6 we enforce ipv4 here
         )
         ++ lib.optional config.services.postgresql.enable (
-          blackbox.mkHttpTarget "postgresql_exporter"
+          homelabLib.blackbox.mkHttpTarget "postgresql_exporter"
             "localhost:${toString cfg.postgresqlExporter.listenPort}"
             "internal"
         );
     };
-    blackbox.hostSpecificTargets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
+    blackbox.hostSpecificTargets = homelabLib.mkBlackboxTargetsOption {
       description = "List of host specific blackbox probe targets";
       defaultTargets = [ ];
     };

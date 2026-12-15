@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  homelabLib,
+  ...
+}:
 let
   service = "loki";
   cfg = config.homelab.services.${service};
@@ -64,18 +69,16 @@ in
         ];
       };
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "http://127.0.0.1:${toString cfg.listenPort}/ready" "internal")
-          (blackbox.mkHttpTarget "alloy" "http://127.0.0.1:${toString cfg.alloy.listenPort}/-/ready"
-            "internal"
-          )
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${
+          service
+        }" "http://127.0.0.1:${toString cfg.listenPort}/ready" "internal")
+        (homelabLib.blackbox.mkHttpTarget "alloy"
+          "http://127.0.0.1:${toString cfg.alloy.listenPort}/-/ready"
+          "internal"
+        )
+      ];
     };
   };
 

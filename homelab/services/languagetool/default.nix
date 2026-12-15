@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -42,15 +43,10 @@ in
       type = lib.types.str;
       default = "Services";
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}/healthz" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}/healthz" "external")
+      ];
     };
   };
   config = lib.mkIf cfg.enable {

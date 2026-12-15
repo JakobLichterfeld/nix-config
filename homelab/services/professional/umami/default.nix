@@ -134,16 +134,11 @@ in
         example = "/run/secrets/umami-cloudflared";
       };
     };
-    blackbox.targets = import ../../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-          (blackbox.mkHttpTarget "${service}" "${cfg.cloudflared.fqdn}/healthz" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.cloudflared.fqdn}/healthz" "external")
+      ];
     };
   };
 

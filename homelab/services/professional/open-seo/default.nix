@@ -118,15 +118,10 @@ in
       type = lib.types.str;
       default = "Professional";
     };
-    blackbox.targets = import ../../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+      ];
     };
   };
 

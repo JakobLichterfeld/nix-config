@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   pkgsUnstable,
   inputs,
@@ -40,8 +41,7 @@ in
       #This will be backed up via the 'config.homelab.services.backup' service.";
       default = "${config.homelab.mounts.merged}/immich-library";
     };
-    # backup.additionalPathsToBackup = import ../../../lib/options/backupAdditionalPathsToBackup.nix {
-    #   inherit lib;
+    # backup.additionalPathsToBackup = homelabLib.mkAdditionalPathsToBackupOption {
     #   additionalPathsToBackup = [ cfg.mediaDir ];
     # };
     url = lib.mkOption {
@@ -72,18 +72,13 @@ in
       type = lib.types.str;
       default = "Media";
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${
-            service
-          }" "http://${cfg.listenAddress}:${toString cfg.listenPort}" "internal")
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${
+          service
+        }" "http://${cfg.listenAddress}:${toString cfg.listenPort}" "internal")
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+      ];
     };
   };
   config = lib.mkIf cfg.enable {

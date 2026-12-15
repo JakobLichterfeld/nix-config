@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  homelabLib,
+  ...
+}:
 let
   service = "uptime-kuma";
   cfg = config.homelab.services.${service};
@@ -46,16 +51,13 @@ in
       type = lib.types.str;
       default = "System Services";
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "http://127.0.0.1:${toString cfg.listenPort}" "internal")
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${
+          service
+        }" "http://127.0.0.1:${toString cfg.listenPort}" "internal")
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+      ];
     };
   };
   config = lib.mkIf cfg.enable {

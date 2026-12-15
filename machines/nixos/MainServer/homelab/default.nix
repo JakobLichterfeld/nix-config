@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   machinesSensitiveVars,
   ...
 }:
@@ -376,22 +377,21 @@ in
           config.age.secrets.grafanaAdminPassword.file
         ];
         blackbox.hostSpecificTargets =
-          let
-            blackbox = import ../../../../lib/blackbox.nix { inherit lib; };
-          in
           [
-            (blackbox.mkHttpTargetCritical "networking-router"
+            (homelabLib.blackbox.mkHttpTargetCritical "networking-router"
               "http://${machinesSensitiveVars.MainServer.defaultGateway}"
               "network"
             )
           ]
           ++ lib.optional config.services.tailscale.enable (
-            blackbox.mkIcmpTargetCritical "tailscale_self" machinesSensitiveVars.MainServer.ipAddressTailscale
+            homelabLib.blackbox.mkIcmpTargetCritical "tailscale_self"
+              machinesSensitiveVars.MainServer.ipAddressTailscale
               "self"
           )
 
           ++ lib.optional config.services.zerotierone.enable (
-            blackbox.mkIcmpTargetCritical "zerotier_self" machinesSensitiveVars.MainServer.ipAddressZerotier
+            homelabLib.blackbox.mkIcmpTargetCritical "zerotier_self"
+              machinesSensitiveVars.MainServer.ipAddressZerotier
               "self"
           );
       };

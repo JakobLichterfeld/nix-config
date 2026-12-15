@@ -77,20 +77,17 @@ in
       type = lib.types.int;
       default = 1883;
     };
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "${service}" "http://127.0.0.1:${toString cfg.listenPort}" "internal")
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-          (blackbox.mkHttpTarget "${
-            service
-          }" "http://127.0.0.1:${toString cfg.listenPort}/health_check" "internal") # health check endpoint
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}/health_check" "external") # health check endpoint
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "${
+          service
+        }" "http://127.0.0.1:${toString cfg.listenPort}" "internal")
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+        (homelabLib.blackbox.mkHttpTarget "${
+          service
+        }" "http://127.0.0.1:${toString cfg.listenPort}/health_check" "internal") # health check endpoint
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}/health_check" "external") # health check endpoint
+      ];
     };
   };
 
@@ -134,18 +131,14 @@ in
       default = "Tesla";
     };
 
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          (blackbox.mkHttpTarget "teslamate-grafana" "http://127.0.0.1:${toString cfgGrafana.listenPort}"
-            "internal"
-          )
-          (blackbox.mkHttpTarget "teslamate-grafana" "${cfgGrafana.url}" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        (homelabLib.blackbox.mkHttpTarget "teslamate-grafana"
+          "http://127.0.0.1:${toString cfgGrafana.listenPort}"
+          "internal"
+        )
+        (homelabLib.blackbox.mkHttpTarget "teslamate-grafana" "${cfgGrafana.url}" "external")
+      ];
     };
   };
 

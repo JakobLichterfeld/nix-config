@@ -1,4 +1,9 @@
-{ config, lib, ... }:
+{
+  config,
+  lib,
+  homelabLib,
+  ...
+}:
 let
   service = "bentopdf";
   cfg = config.homelab.services.${service};
@@ -33,17 +38,12 @@ in
       default = "Services";
     };
 
-    blackbox.targets = import ../../../lib/options/blackboxTargets.nix {
-      inherit lib;
-      defaultTargets =
-        let
-          blackbox = import ../../../lib/blackbox.nix { inherit lib; };
-        in
-        [
-          # No internal target: static files are served directly by Caddy on
-          # 443 (SNI), there is no local HTTP listener to probe.
-          (blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
-        ];
+    blackbox.targets = homelabLib.mkBlackboxTargetsOption {
+      defaultTargets = [
+        # No internal target: static files are served directly by Caddy on
+        # 443 (SNI), there is no local HTTP listener to probe.
+        (homelabLib.blackbox.mkHttpTarget "${service}" "${cfg.url}" "external")
+      ];
     };
   };
   config = lib.mkIf cfg.enable {
