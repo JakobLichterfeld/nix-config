@@ -200,6 +200,11 @@ in
     ddnsTokenFile = config.age.secrets.ddnsToken.path;
   };
 
+  services.tailscale-node = {
+    enable = true;
+    authKeyFile = config.age.secrets.tailscaleAuthKey.path;
+  };
+
   email = {
     enable = true;
     fromAddress = machinesSensitiveVars.Mail.fromAddress;

@@ -36,9 +36,13 @@ in
       example = "john@example.com";
     };
     smtpPasswordPath = lib.mkOption {
-      description = "Path to the secret containing SMTP password";
+      description = ''
+        Path to the secret containing SMTP password. Expected content:
+
+            <password, followed by a newline; with gmail an app specific password, see https://myaccount.google.com/apppasswords>
+      '';
       type = lib.types.path;
-      example = "/secrets/smtpPassword";
+      example = "/run/secrets/smtp-password";
     };
   };
 
@@ -62,7 +66,7 @@ in
         message = "SMTP username must be set.";
       }
       {
-        assertion = cfg.smtpPasswordPath != ""; # no check with builtins.pathExists, as agenix secrets are not available at build time
+        assertion = cfg.smtpPasswordPath != ""; # no check with builtins.pathExists, as runtime secrets are not available at build time
         message = "SMTP password path must be set.";
       }
     ];

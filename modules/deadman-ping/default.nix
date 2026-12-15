@@ -14,12 +14,12 @@ in
 
     credentialsFile = lib.mkOption {
       type = lib.types.path;
-      description = "Path to a file with the credentials to use for the ping";
-      example = lib.literalExpression ''
-        pkgs.writeText "deadmanPingEnv" '''
-          PING_URL="https://hc-ping.com/your-check-id"
-        '''
+      description = ''
+        Path to a file with the credentials to use for the ping. Expected content:
+
+            PING_URL=<ping URL>
       '';
+      example = "/run/secrets/deadman-ping-env";
     };
     user = lib.mkOption {
       type = lib.types.str;

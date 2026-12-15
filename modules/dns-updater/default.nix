@@ -32,8 +32,12 @@ in
     };
     ddnsTokenFile = lib.mkOption {
       type = lib.types.path;
-      description = "Path to the DDNS token file.";
-      default = config.age.secrets.ddnsToken.path;
+      description = ''
+        Path to the DDNS token file. Expected content:
+
+            <token>
+      '';
+      example = "/run/secrets/ddns-token";
     };
 
     interval = lib.mkOption {
