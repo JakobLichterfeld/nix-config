@@ -95,12 +95,18 @@ in
     secretEnvironmentFile = lib.mkOption {
       description = "File with secret environment variables, e.g. JWT_SECRET";
       type = lib.types.path;
-      default = config.age.secrets.postizEnv.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "postizEnv" '''
-          JWT_SECRET=<secret>
-        '''
+      example = lib.literalExpression "config.age.secrets.postizEnv.path";
+    };
+    secretRestartTriggers = lib.mkOption {
+      description = ''
+        Values that change whenever the content of secretEnvironmentFile changes, e.g. the
+        encrypted source of the secret. The container restarts on a switch when one of them
+        changes. Needed when secretEnvironmentFile keeps its path across content changes, as
+        a file decrypted at runtime does.
       '';
+      type = lib.types.listOf lib.types.unspecified;
+      default = [ ];
+      example = lib.literalExpression "[ config.age.secrets.postizEnv.file ]";
     };
     homepage.name = lib.mkOption {
       type = lib.types.str;
@@ -444,6 +450,13 @@ in
                 DISABLE_REGISTRATION = "false";
                 RUN_CRON = "true";
 
+                # === Temporal Workers
+                # Postiz starts one worker per supported network, used or not, and each costs CPU
+                # while idle, see https://github.com/gitroomhq/postiz-app/issues/1570
+                # EXCLUDE_QUEUE lists the networks that get none, set in cfg.secretEnvironmentFile.
+                # Posts to an excluded network are never published: remove it from the list before
+                # connecting a channel. Never exclude main, it runs the workflows of all networks.
+
                 # === Storage Settings
                 STORAGE_PROVIDER = "local";
                 UPLOAD_DIRECTORY = "/uploads";
@@ -506,6 +519,10 @@ in
           "${service}-temporal-namespace.service"
         ];
         wants = [ "network-online.target" ];
+        # A secret decrypted at runtime keeps its path when its content changes, so a switch would
+        # leave the container running with the old environment. Only the caller knows what
+        # follows the content and passes it in.
+        restartTriggers = cfg.secretRestartTriggers;
       };
 
       services.caddy.virtualHosts."${cfg.url}" = {

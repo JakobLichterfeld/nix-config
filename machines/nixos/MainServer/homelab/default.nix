@@ -309,6 +309,10 @@ in
 
       postiz = {
         enable = true;
+        secretEnvironmentFile = config.age.secrets.postizEnv.path;
+        # The decrypted file keeps its path. The encrypted source is a Nix path, its store path
+        # follows the content.
+        secretRestartTriggers = [ config.age.secrets.postizEnv.file ];
         homepage.category = "${machinesSensitiveVars.OperatingCompany.name}";
       };
 

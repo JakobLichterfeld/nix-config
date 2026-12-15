@@ -88,6 +88,8 @@ in
     file = secretsBasePath + /postizEnv.age; # content are the sensitive env vars, like JWT_SECRET= and Social Media API Settings
     # to generate a JWT secret, run for example: `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`
     # for all options see https://docs.postiz.com/configuration/reference
+    # EXCLUDE_QUEUE= takes the comma-separated queues that get no worker, to save CPU while idle, see homelab/services/professional/postiz
+    # to list the queues that still have a worker, run on the server: `sudo podman logs postiz-app 2>&1 | grep -o "taskQueue: '[^']*'" | sort -u`
     # cd secrets && EDITOR=nano nix --experimental-features 'nix-command flakes' run github:ryantm/agenix -- -e postizEnv.age
   };
 
