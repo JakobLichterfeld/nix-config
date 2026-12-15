@@ -1174,6 +1174,7 @@ in
       };
 
       # Alertmanager
+      homelab.services.alertmanager.enable = true;
       services.caddy.virtualHosts."${cfgAlertmanager.url}" = {
         useACMEHost = homelab.baseDomain;
         extraConfig = ''
@@ -1182,6 +1183,7 @@ in
       };
 
       # Grafana
+      homelab.services.prometheus-grafana.enable = config.services.grafana.enable;
       services.caddy.virtualHosts."${cfgGrafana.url}" = lib.mkIf config.services.grafana.enable {
         useACMEHost = homelab.baseDomain;
         extraConfig = ''
