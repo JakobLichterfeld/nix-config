@@ -240,7 +240,12 @@
             inherit system;
             overlays = [
               (final: prev: {
-                deploy-rs = inputs.deploy-rs.packages.${prev.stdenv.hostPlatform.system}.deploy-rs; # overlay to get deploy-rs package from binary cache instead of building from source
+                # Built from source, as no binary cache has it: deploy-rs 1.0.0 from nixpkgs lacks the fix for
+                # auto rollbacks that get cut off (https://github.com/serokell/deploy-rs/issues/411).
+                deploy-rs =
+                  prev.lib.warnIf (prev.lib.versionOlder "1.0.0" prev.deploy-rs.version)
+                    "nixpkgs now has deploy-rs ${prev.deploy-rs.version}: use it instead of the flake input, see flake.nix"
+                    inputs.deploy-rs.packages.${prev.stdenv.hostPlatform.system}.deploy-rs;
               })
             ];
           };
