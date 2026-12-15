@@ -15,7 +15,7 @@
           {
             abbr = "IP";
             description = "Check public IP and associated data";
-            icon = "https://www.whatismyip.com/images/What-Is-My-IP.webp";
+            icon = "mdi-ip-network";
             href = "https://www.whatismyip.com/";
           }
         ];
