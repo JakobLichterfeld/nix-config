@@ -170,4 +170,9 @@ in
     # if you use gmail, you need an app specific password https://myaccount.google.com/apppasswords
     # cd secrets && EDITOR=nano nix --experimental-features 'nix-command flakes' run github:ryantm/agenix -- -e vaultwardenEnv.age
   };
+
+  age.secrets.watchdogPingUrlMainServer = {
+    file = secretsBasePath + /watchdogPingUrlMainServer.age; # content is nothing but the ping URL of the external heartbeat check, e.g. https://hc-ping.com/<uuid>, see homelab.services.prometheus.watchdog
+    # cd secrets && EDITOR=nano nix --experimental-features 'nix-command flakes' run github:ryantm/agenix -- -e watchdogPingUrlMainServer.age
+  };
 }

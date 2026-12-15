@@ -134,4 +134,8 @@ in
     jakob
     MainServer
   ];
+  "watchdogPingUrlMainServer.age".publicKeys = [
+    jakob
+    MainServer
+  ];
 }

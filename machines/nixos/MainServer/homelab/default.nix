@@ -334,6 +334,10 @@ in
         fritzboxExporter.enable = true;
         telegram.credentialsFile = config.age.secrets.telegramCredentials.path;
         telegram.chatId = machinesSensitiveVars.MainServer.telegramChatId;
+        watchdog = {
+          enable = true;
+          credentialsFile = config.age.secrets.watchdogPingUrlMainServer.path;
+        };
         blackbox.hostSpecificTargets =
           let
             blackbox = import ../../../../lib/blackbox.nix { inherit lib; };

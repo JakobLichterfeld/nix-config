@@ -16,6 +16,14 @@ let
   # provisioning (folderUid) and the Caddy redirect below.
   grafanaDashboardFolderUid = "prometheus_folder";
 
+  # Watchdog of the alerting chain, see the option `watchdog`. Rule, route and receiver
+  # only exist together: without the route the watchdog alert would be sent to Telegram.
+  watchdogAlertName = "Watchdog";
+  watchdogReceiver = "watchdog";
+  # Alertmanager runs as a dynamic user and cannot read a root-owned secret, so the
+  # file is handed over as a systemd credential.
+  watchdogCredential = "watchdog-ping-url";
+
   # Stable UID of the Loki data source: single source of truth for the data source
   # provisioning and for links into Grafana Explore.
   grafanaLokiDatasourceUid = "loki";
@@ -136,6 +144,21 @@ in
       example = lib.literalExpression ''
         "-123456789"
       '';
+    };
+    # Heartbeat of the alerting chain: a watchdog alert is sent to an external check
+    # every few minutes, passing through Prometheus rule evaluation, the delivery to
+    # Alertmanager and Alertmanager's routing and outbound HTTP. It stops while
+    # Telegram notifications fail. The external service raises the alarm once the
+    # heartbeat stops, i.e. when this host can no longer alert about anything.
+    watchdog = {
+      enable = lib.mkEnableOption "the heartbeat of the alerting chain to an external check";
+      credentialsFile = lib.mkOption {
+        type = lib.types.path;
+        description = "Path to a file containing nothing but the ping URL of the external check";
+        example = lib.literalExpression ''
+          pkgs.writeText "watchdog-ping-url" "https://hc-ping.com/your-check-id"
+        '';
+      };
     };
     enableTestAlert = lib.mkOption {
       type = lib.types.bool;
@@ -344,6 +367,13 @@ in
                 ];
               }
               {
+                # Alertmanager's own metrics, e.g. failed notifications per integration
+                job_name = "alertmanager";
+                static_configs = [
+                  { targets = [ "localhost:${toString cfgAlertmanager.listenPort}" ]; }
+                ];
+              }
+              {
                 job_name = "node";
                 static_configs = [
                   { targets = [ "localhost:${toString cfg.nodeExporter.listenPort}" ]; }
@@ -420,7 +450,17 @@ in
                     matchers = [ ''alertname="ServiceIntentionallyStopped"'' ];
                     receiver = "null";
                   }
-                ] ++ cfgAlertmanager.routes;
+                ]
+                ++ lib.optional cfg.watchdog.enable {
+                  matchers = [ ''alertname="${watchdogAlertName}"'' ];
+                  receiver = watchdogReceiver;
+                  # An unchanged group is notified again at the first group_interval tick
+                  # after repeat_interval has passed, here every 4 to 5 minutes.
+                  group_wait = "0s";
+                  group_interval = "1m";
+                  repeat_interval = "4m";
+                }
+                ++ cfgAlertmanager.routes;
               };
               # A deliberately stopped service is expected to be unreachable: whoever stops it
               # fires ServiceIntentionallyStopped with its service label, which mutes every other
@@ -467,7 +507,19 @@ in
                     }
                   ];
                 }
-              ];
+              ]
+              ++ lib.optional cfg.watchdog.enable {
+                name = watchdogReceiver;
+                webhook_configs = [
+                  {
+                    # see https://prometheus.io/docs/alerting/latest/configuration/#webhook_config
+                    # The file is read on every notification, not when the config is
+                    # loaded, so the config check at build time does not need it.
+                    url_file = "/run/credentials/alertmanager.service/${watchdogCredential}";
+                    send_resolved = false; # the heartbeat is the firing alert only
+                  }
+                ];
+              };
             };
           };
 
@@ -1137,6 +1189,47 @@ in
           reverse_proxy http://${toString config.services.grafana.settings.server.http_addr}:${toString config.services.grafana.settings.server.http_port}
         '';
       };
+    })
+    (lib.mkIf (cfg.enable && cfg.watchdog.enable) {
+      services.prometheus.ruleFiles = [
+        (pkgs.writeText "watchdog.rules.yml" (
+          builtins.toJSON {
+            groups = [
+              {
+                name = "watchdog";
+                rules = [
+                  {
+                    # Fires as long as everything is fine: its notifications are the
+                    # heartbeat of the alerting chain, routed to the watchdog receiver
+                    # instead of Telegram.
+                    #
+                    # It stops firing, and with it the heartbeat, when a Telegram
+                    # notification failed within the window: that failure cannot be
+                    # reported through Telegram itself. The comparison with 0 instead of
+                    # `unless ... > 0` also stops it when the counter is missing, so an
+                    # unknown state does not count as healthy. The window spans two
+                    # retries (Alertmanager retries a failed group every group_interval,
+                    # 5 min by default), otherwise a gap between two failures would let a
+                    # heartbeat through.
+                    alert = watchdogAlertName;
+                    expr = ''sum(increase(alertmanager_notifications_failed_total{integration="telegram"}[10m])) == 0'';
+                    labels = {
+                      severity = "none";
+                    };
+                    annotations = {
+                      summary = "Heartbeat of the alerting chain, firing while it works";
+                    };
+                  }
+                ];
+              }
+            ];
+          }
+        ))
+      ];
+
+      systemd.services.alertmanager.serviceConfig.LoadCredential = [
+        "${watchdogCredential}:${cfg.watchdog.credentialsFile}"
+      ];
     })
     (lib.mkIf (cfg.fritzboxExporter.enable && cfg.enable) {
       homelab.services.fritzbox-exporter = {
