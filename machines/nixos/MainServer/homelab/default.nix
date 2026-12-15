@@ -154,7 +154,7 @@ in
 
       falco.enable = true;
 
-      home-assistant.enable = true;
+      home-assistant.enable = false;
 
       homepage = {
         enable = true;
@@ -371,7 +371,7 @@ in
       teslamate-abrp.enable = true;
       teslamate-telegram-bot.enable = true;
 
-      uptime-kuma.enable = true;
+      uptime-kuma.enable = false;
 
       vaultwarden.enable = true;
     };
