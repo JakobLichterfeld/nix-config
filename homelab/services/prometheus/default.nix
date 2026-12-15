@@ -256,6 +256,14 @@ in
       type = lib.types.str;
       default = "Prometheus Alertmanager";
     };
+    homepage.path = lib.mkOption {
+      # empty or starting with a slash: it is appended to https://<url>
+      type = lib.types.strMatching "(/.*)?";
+      # The watchdog alert fires permanently by design, so the homepage link opens the
+      # alert list without it. `filter` is the query parameter of the Alertmanager UI,
+      # its value a matcher list in braces.
+      default = lib.optionalString cfg.watchdog.enable "/#/alerts?filter=${lib.strings.escapeURL ''{alertname!="${watchdogAlertName}"}''}";
+    };
     homepage.description = lib.mkOption {
       type = lib.types.str;
       default = "Managing alerts sent by Prometheus server.";
@@ -444,23 +452,24 @@ in
             configuration = {
               route = {
                 receiver = "telegram";
-                routes = [
-                  {
-                    # the stop signal only feeds the inhibition below and is never notified
-                    matchers = [ ''alertname="ServiceIntentionallyStopped"'' ];
-                    receiver = "null";
+                routes =
+                  [
+                    {
+                      # the stop signal only feeds the inhibition below and is never notified
+                      matchers = [ ''alertname="ServiceIntentionallyStopped"'' ];
+                      receiver = "null";
+                    }
+                  ]
+                  ++ lib.optional cfg.watchdog.enable {
+                    matchers = [ ''alertname="${watchdogAlertName}"'' ];
+                    receiver = watchdogReceiver;
+                    # An unchanged group is notified again at the first group_interval tick
+                    # after repeat_interval has passed, here every 4 to 5 minutes.
+                    group_wait = "0s";
+                    group_interval = "1m";
+                    repeat_interval = "4m";
                   }
-                ]
-                ++ lib.optional cfg.watchdog.enable {
-                  matchers = [ ''alertname="${watchdogAlertName}"'' ];
-                  receiver = watchdogReceiver;
-                  # An unchanged group is notified again at the first group_interval tick
-                  # after repeat_interval has passed, here every 4 to 5 minutes.
-                  group_wait = "0s";
-                  group_interval = "1m";
-                  repeat_interval = "4m";
-                }
-                ++ cfgAlertmanager.routes;
+                  ++ cfgAlertmanager.routes;
               };
               # A deliberately stopped service is expected to be unreachable: whoever stops it
               # fires ServiceIntentionallyStopped with its service label, which mutes every other
@@ -473,53 +482,54 @@ in
                   equal = [ "service" ];
                 }
               ];
-              receivers = [
-                { name = "null"; }
-                {
-                  name = "telegram";
-                  telegram_configs = [
+              receivers =
+                [
+                  { name = "null"; }
+                  {
+                    name = "telegram";
+                    telegram_configs = [
+                      {
+                        # see https://prometheus.io/docs/alerting/latest/configuration/#telegram_config
+                        bot_token = "\${BOT_TOKEN}"; # set in the environment file
+                        chat_id = cfg.telegram.chatId; # setting in environment file is not supported as it must be a int64 and env is a string
+                        send_resolved = true; # whether to send resolved alerts
+                        parse_mode = "HTML"; # Parse mode for telegram message, supported values are MarkdownV2, Markdown, HTML and empty string for plain text
+                        # Template constraints (earlier attempts silently sent nothing):
+                        # - only Alertmanager template functions plus Go text/template builtins exist;
+                        #   Sprig/Helm helpers like `default` are undefined and abort rendering
+                        #   (visible as "notify retry canceled" in journalctl -u alertmanager)
+                        # - label/annotation values must be escaped with `html`, otherwise Telegram
+                        #   rejects the message with "can't parse entities" when a value contains < or &
+                        # - missing keys in .Labels/.Annotations render as "" (KV map), so `if` guards
+                        #   replace `default`
+                        # - HTML mode allows only b/i/u/s/code/pre/a tags; newlines format the rest
+                        message = ''
+                          {{- if .Alerts.Firing }}🔥 <b>FIRING</b> ({{ len .Alerts.Firing }}){{ end }}{{ if and .Alerts.Firing .Alerts.Resolved }} · {{ end }}{{ if .Alerts.Resolved }}✅ <b>RESOLVED</b> ({{ len .Alerts.Resolved }}){{ end }}
+                          {{ range .Alerts }}
+                          {{ if eq .Status "resolved" }}✅ {{ end }}{{ if eq .Labels.severity "critical" }}🔴{{ else if eq .Labels.severity "warning" }}🟠{{ else }}🔵{{ end }} <b>{{ .Labels.alertname | html }}</b>
+                          {{ if .Annotations.summary }}{{ .Annotations.summary | html }}
+                          {{ end }}{{ if .Annotations.description }}📖 {{ .Annotations.description | html }}
+                          {{ end }}{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "severity") (ne .Name "instance") }}🏷 {{ .Name }}: <code>{{ .Value | html }}</code>
+                          {{ end }}{{ end }}{{ if .GeneratorURL }}🔗 <a href="{{ .GeneratorURL | html }}">Source</a>
+                          {{ end }}{{ if .Annotations.logs_url }}📜 <a href="{{ .Annotations.logs_url | html }}">Logs</a>
+                          {{ end }}{{ end }}
+                        '';
+                      }
+                    ];
+                  }
+                ]
+                ++ lib.optional cfg.watchdog.enable {
+                  name = watchdogReceiver;
+                  webhook_configs = [
                     {
-                      # see https://prometheus.io/docs/alerting/latest/configuration/#telegram_config
-                      bot_token = "\${BOT_TOKEN}"; # set in the environment file
-                      chat_id = cfg.telegram.chatId; # setting in environment file is not supported as it must be a int64 and env is a string
-                      send_resolved = true; # whether to send resolved alerts
-                      parse_mode = "HTML"; # Parse mode for telegram message, supported values are MarkdownV2, Markdown, HTML and empty string for plain text
-                      # Template constraints (earlier attempts silently sent nothing):
-                      # - only Alertmanager template functions plus Go text/template builtins exist;
-                      #   Sprig/Helm helpers like `default` are undefined and abort rendering
-                      #   (visible as "notify retry canceled" in journalctl -u alertmanager)
-                      # - label/annotation values must be escaped with `html`, otherwise Telegram
-                      #   rejects the message with "can't parse entities" when a value contains < or &
-                      # - missing keys in .Labels/.Annotations render as "" (KV map), so `if` guards
-                      #   replace `default`
-                      # - HTML mode allows only b/i/u/s/code/pre/a tags; newlines format the rest
-                      message = ''
-                        {{- if .Alerts.Firing }}🔥 <b>FIRING</b> ({{ len .Alerts.Firing }}){{ end }}{{ if and .Alerts.Firing .Alerts.Resolved }} · {{ end }}{{ if .Alerts.Resolved }}✅ <b>RESOLVED</b> ({{ len .Alerts.Resolved }}){{ end }}
-                        {{ range .Alerts }}
-                        {{ if eq .Status "resolved" }}✅ {{ end }}{{ if eq .Labels.severity "critical" }}🔴{{ else if eq .Labels.severity "warning" }}🟠{{ else }}🔵{{ end }} <b>{{ .Labels.alertname | html }}</b>
-                        {{ if .Annotations.summary }}{{ .Annotations.summary | html }}
-                        {{ end }}{{ if .Annotations.description }}📖 {{ .Annotations.description | html }}
-                        {{ end }}{{ range .Labels.SortedPairs }}{{ if and (ne .Name "alertname") (ne .Name "severity") (ne .Name "instance") }}🏷 {{ .Name }}: <code>{{ .Value | html }}</code>
-                        {{ end }}{{ end }}{{ if .GeneratorURL }}🔗 <a href="{{ .GeneratorURL | html }}">Source</a>
-                        {{ end }}{{ if .Annotations.logs_url }}📜 <a href="{{ .Annotations.logs_url | html }}">Logs</a>
-                        {{ end }}{{ end }}
-                      '';
+                      # see https://prometheus.io/docs/alerting/latest/configuration/#webhook_config
+                      # The file is read on every notification, not when the config is
+                      # loaded, so the config check at build time does not need it.
+                      url_file = "/run/credentials/alertmanager.service/${watchdogCredential}";
+                      send_resolved = false; # the heartbeat is the firing alert only
                     }
                   ];
-                }
-              ]
-              ++ lib.optional cfg.watchdog.enable {
-                name = watchdogReceiver;
-                webhook_configs = [
-                  {
-                    # see https://prometheus.io/docs/alerting/latest/configuration/#webhook_config
-                    # The file is read on every notification, not when the config is
-                    # loaded, so the config check at build time does not need it.
-                    url_file = "/run/credentials/alertmanager.service/${watchdogCredential}";
-                    send_resolved = false; # the heartbeat is the firing alert only
-                  }
-                ];
-              };
+                };
             };
           };
 

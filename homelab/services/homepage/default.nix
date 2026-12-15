@@ -279,12 +279,12 @@ in
       services =
         let
           homepageCategories = cfg.categories;
-          hl = config.homelab.services;
+          # enabled homelab services that declare a homepage entry in the given category
           homepageServices =
-            x:
-            (lib.attrsets.filterAttrs (
-              name: value: (value.enable or false) && value ? homepage && value.homepage.category == x
-            ) homelab.services);
+            category:
+            lib.attrsets.filterAttrs (
+              _: service: (service.enable or false) && service ? homepage && service.homepage.category == category
+            ) homelab.services;
 
           extraServicesByCategory =
             cat:
@@ -299,15 +299,24 @@ in
         in
         lib.lists.forEach homepageCategories (cat: {
           "${cat}" =
-            lib.lists.forEach (lib.attrsets.mapAttrsToList (name: value: name) (homepageServices "${cat}"))
-              (x: {
-                "${hl.${x}.homepage.name}" = {
-                  icon = hl.${x}.homepage.icon;
-                  description = hl.${x}.homepage.description;
-                  href = "https://${hl.${x}.url}";
-                  siteMonitor = "https://${hl.${x}.url}";
+            lib.attrsets.mapAttrsToList (
+              _: service:
+              let
+                # A service whose entry point is not its root declares homepage.path.
+                # Scheme and host always come from here, so a link can neither leave
+                # https nor point to another host. The monitor checks the same URL the
+                # link opens: a reachable root says nothing about another entry point.
+                entryUrl = "https://${service.url}${service.homepage.path or ""}";
+              in
+              {
+                "${service.homepage.name}" = {
+                  icon = service.homepage.icon;
+                  description = service.homepage.description;
+                  href = entryUrl;
+                  siteMonitor = entryUrl;
                 };
-              })
+              }
+            ) (homepageServices cat)
             ++ extraServicesByCategory cat;
         })
         ++ lib.optional (cfg.misc != [ ]) { Misc = cfg.misc; }
