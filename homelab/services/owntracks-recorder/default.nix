@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -67,15 +68,16 @@ in
       };
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. OTR_GEOKEY";
+      description = ''
+        File with secret environment variables. Expected content:
+
+            OTR_GEOKEY=<geokey>
+      '';
       type = with lib.types; nullOr path;
       default = null;
-      example = lib.literalExpression ''
-        pkgs.writeText "owntracks-recorder-secret-environment" '''
-          OTR_GEOKEY = "your-geokey-here"
-        '''
-      '';
+      example = "/run/secrets/owntracks-recorder-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     frontend = {
       enable = lib.mkOption {
         type = lib.types.bool;
@@ -242,6 +244,7 @@ in
         ];
         wants = [ "network-online.target" ];
         wantedBy = [ "multi-user.target" ];
+        restartTriggers = cfg.secretRestartTriggers;
         serviceConfig = {
           User = "owntracks";
           Restart = "on-failure";

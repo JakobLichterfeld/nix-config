@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   pkgsUnstable,
   inputs,
@@ -58,19 +59,23 @@ in
     };
     passwordFile = lib.mkOption {
       type = lib.types.path;
-      description = "File with admin password to the Paperless-ngx web interface";
-      default = config.age.secrets.paperlessPassword.path;
+      description = ''
+        File with admin password to the Paperless-ngx web interface. Expected content:
+
+            <password>
+      '';
+      example = "/run/secrets/paperless-password";
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. PAPERLESS_SECRET_KEY";
-      type = with lib.types; nullOr path;
-      default = config.age.secrets.paperlessEnv.path;
-      example = lib.literalExpression ''
-          pkgs.writeText "paperless-secret-environment" '''
-          PAPERLESS_SECRET_KEY=<secret>
-        '''
+      description = ''
+        File with secret environment variables. Expected content:
+
+            PAPERLESS_SECRET_KEY='<secret>'
       '';
+      type = with lib.types; nullOr path;
+      example = "/run/secrets/paperless-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     ocrLanguage = lib.mkOption {
       type = lib.types.str;
       default = "deu+eng";
@@ -180,6 +185,13 @@ in
       };
     };
 
+    # Every long-running unit of the nixpkgs module loads the environment file, the scheduler
+    # also the admin password.
+    systemd.services.paperless-scheduler.restartTriggers = cfg.secretRestartTriggers;
+    systemd.services.paperless-task-queue.restartTriggers = cfg.secretRestartTriggers;
+    systemd.services.paperless-consumer.restartTriggers = cfg.secretRestartTriggers;
+    systemd.services.paperless-web.restartTriggers = cfg.secretRestartTriggers;
+
     # Manually define a systemd service for Flower, as the NixOS module does not provide an option for it.
     # This service is only enabled if prometheus is enabled on the host.
     systemd.services.paperless-prometheus-via-flower = lib.mkIf config.services.prometheus.enable {
@@ -191,6 +203,7 @@ in
       ];
       wants = [ "paperless-consumer.service" ]; # Flower monitors the consumer
       wantedBy = [ "multi-user.target" ];
+      restartTriggers = cfg.secretRestartTriggers;
       serviceConfig = {
         User = config.services.${service}.user;
         Group = config.services.${service}.user;

@@ -66,6 +66,7 @@ in
     # };
   };
   imports = [
+    ../lib
     ./services
     ./samba
   ];

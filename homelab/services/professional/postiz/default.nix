@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -93,21 +94,17 @@ in
       };
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. JWT_SECRET";
-      type = lib.types.path;
-      example = lib.literalExpression "config.age.secrets.postizEnv.path";
-    };
-    secretRestartTriggers = lib.mkOption {
       description = ''
-        Values that change whenever the content of secretEnvironmentFile changes, e.g. the
-        encrypted source of the secret. The container restarts on a switch when one of them
-        changes. Needed when secretEnvironmentFile keeps its path across content changes, as
-        a file decrypted at runtime does.
+        File with secret environment variables. Expected content:
+
+            JWT_SECRET=<secret, generate with `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`>
+            EXCLUDE_QUEUE=<optional, comma-separated queues that get no worker, to save CPU while idle; list the queues that still have a worker with `sudo podman logs postiz-app 2>&1 | grep -o "taskQueue: '[^']*'" | sort -u`>
+            <settings of the social media APIs, see https://docs.postiz.com/configuration/reference>
       '';
-      type = lib.types.listOf lib.types.unspecified;
-      default = [ ];
-      example = lib.literalExpression "[ config.age.secrets.postizEnv.file ]";
+      type = lib.types.path;
+      example = "/run/secrets/postiz-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Postiz";
@@ -519,9 +516,6 @@ in
           "${service}-temporal-namespace.service"
         ];
         wants = [ "network-online.target" ];
-        # A secret decrypted at runtime keeps its path when its content changes, so a switch would
-        # leave the container running with the old environment. Only the caller knows what
-        # follows the content and passes it in.
         restartTriggers = cfg.secretRestartTriggers;
       };
 

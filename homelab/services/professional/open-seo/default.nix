@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -87,15 +88,19 @@ in
       default = 4008;
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. DATAFORSEO_API_KEY";
-      type = lib.types.path;
-      default = config.age.secrets.openSeoEnv.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "openSeoEnv" '''
-          DATAFORSEO_API_KEY=<base64 of "email:password">
-        '''
+      description = ''
+        File with secret environment variables. Expected content:
+
+            DATAFORSEO_API_KEY=<base64 of "email:password", see https://github.com/every-app/open-seo/blob/main/docs/DATAFORSEO_API_KEY.md>
+            OPENROUTER_API_KEY=<optional, for AI features like SAM>
+            GOOGLE_CLIENT_ID=<optional, for the Google Search Console integration>
+            GOOGLE_CLIENT_SECRET=<optional, for the Google Search Console integration>
+            BETTER_AUTH_SECRET=<optional, encrypts the stored OAuth tokens of the Google Search Console integration>
       '';
+      type = lib.types.path;
+      example = "/run/secrets/open-seo-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Open-SEO";
@@ -231,6 +236,7 @@ in
         "nss-lookup.target"
       ];
       wants = [ "network-online.target" ];
+      restartTriggers = cfg.secretRestartTriggers;
       # The app exits with 143 (128 + SIGTERM) on a regular stop and podman passes
       # that on as the unit's exit code; without this every deliberate stop, e.g.
       # by a backup, leaves the unit failed and fires SystemdUnitFailed.

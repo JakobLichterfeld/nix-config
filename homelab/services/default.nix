@@ -16,8 +16,12 @@ in
 
     dnsApiCredentialsFile = lib.mkOption {
       type = lib.types.path;
-      description = "File with the secrets for the DNS provider API used for ACME DNS challenges.";
-      default = config.age.secrets.dnsApiCredentials.path;
+      description = ''
+        File with the secrets for the DNS provider API used for ACME DNS challenges. Expected content:
+
+            <environment variables of the provider, see https://go-acme.github.io/lego/dns/>
+      '';
+      example = "/run/secrets/dns-api-credentials";
     };
   };
 

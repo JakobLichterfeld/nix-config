@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   inputs,
   ...
 }:
@@ -15,9 +16,15 @@ in
     };
     secretsFile = lib.mkOption {
       type = lib.types.path;
-      description = "File with the secrets for the teslamate telegram bot";
-      default = config.age.secrets.teslamateEnvTelegramBot.path;
+      description = ''
+        File with the secrets for the teslamate telegram bot. Expected content:
+
+            TELEGRAM_BOT_API_KEY=<api-key>
+            TELEGRAM_BOT_CHAT_ID=<chat-id>
+      '';
+      example = "/run/secrets/teslamate-telegram-bot-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
   };
 
   imports = [ inputs.teslamate-telegram-bot.nixosModules.default ];
@@ -46,5 +53,6 @@ in
       };
       autoStart = true;
     };
+    systemd.services.teslamate-telegram-bot.restartTriggers = cfg.secretRestartTriggers;
   };
 }

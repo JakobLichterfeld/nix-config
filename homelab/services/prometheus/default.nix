@@ -2,6 +2,7 @@
   config,
   pkgs,
   lib,
+  homelabLib,
   ...
 }:
 let
@@ -131,12 +132,13 @@ in
     };
     telegram.credentialsFile = lib.mkOption {
       type = lib.types.path;
-      description = "Path to a file with the Telegram Bot token";
-      example = lib.literalExpression ''
-        pkgs.writeText "telegram-credentials" '''
-          BOT_TOKEN=secret
-        '''
+      description = ''
+        Path to a file with the Telegram Bot token. Expected content:
+
+            BOT_TOKEN=<token>
+            CHAT_ID=<chat id>
       '';
+      example = "/run/secrets/telegram-credentials";
     };
     telegram.chatId = lib.mkOption {
       type = lib.types.int;
@@ -154,10 +156,12 @@ in
       enable = lib.mkEnableOption "the heartbeat of the alerting chain to an external check";
       credentialsFile = lib.mkOption {
         type = lib.types.path;
-        description = "Path to a file containing nothing but the ping URL of the external check";
-        example = lib.literalExpression ''
-          pkgs.writeText "watchdog-ping-url" "https://hc-ping.com/your-check-id"
+        description = ''
+          Path to a file containing nothing but the ping URL of the external check. Expected content:
+
+              <ping URL>
         '';
+        example = "/run/secrets/watchdog-ping-url";
       };
     };
     enableTestAlert = lib.mkOption {
@@ -167,14 +171,25 @@ in
     };
     grafana.secretKeyFile = lib.mkOption {
       type = lib.types.path;
-      description = "File with the Grafana secret_key for signing data source settings like secrets and passwords";
-      default = config.age.secrets.grafanaSecretKeyFile.path;
+      description = ''
+        File with the Grafana secret_key for signing data source settings like secrets and passwords.
+        Expected content:
+
+            <secret key, generate with `openssl rand -hex 32`>
+      '';
+      example = "/run/secrets/grafana-secret-key";
     };
     grafana.adminPasswordFile = lib.mkOption {
       type = lib.types.path;
-      description = "File with the Grafana admin password, applied on first creation of the admin user (e.g. after a state reset) so it does not need to be set manually";
-      default = config.age.secrets.grafanaAdminPassword.path;
+      description = ''
+        File with the Grafana admin password, applied on first creation of the admin user (e.g. after
+        a state reset) so it does not need to be set manually. Expected content:
+
+            <password>
+      '';
+      example = "/run/secrets/grafana-admin-password";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Prometheus";
@@ -1113,6 +1128,12 @@ in
               )
             );
         };
+
+      # Alertmanager loads the Telegram and the watchdog credentials at start, Grafana its secret key.
+      systemd.services.alertmanager.restartTriggers = cfg.secretRestartTriggers;
+      systemd.services.grafana = lib.mkIf config.services.grafana.enable {
+        restartTriggers = cfg.secretRestartTriggers;
+      };
 
       # If Grafana is enabled, configure it to use Prometheus and Loki as a data source and add dashboards
       services.grafana = lib.mkIf config.services.grafana.enable {

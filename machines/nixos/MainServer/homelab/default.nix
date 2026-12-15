@@ -134,6 +134,7 @@ in
     };
     services = {
       enable = true;
+      dnsApiCredentialsFile = config.age.secrets.dnsApiCredentials.path;
 
       audiobookshelf.enable = true;
 
@@ -143,6 +144,10 @@ in
         s3.enable = true;
         s3.url = machinesSensitiveVars.S3Storage.url;
         s3.environmentFile = config.age.secrets.s3StorageEnv.path;
+        secretRestartTriggers = [
+          config.age.secrets.resticPassword.file
+          config.age.secrets.s3StorageEnv.file
+        ];
         local.enable = true;
       };
 
@@ -270,7 +275,11 @@ in
 
       languagetool.enable = true;
 
-      linkwarden.enable = true;
+      linkwarden = {
+        enable = true;
+        secretEnvironmentFile = config.age.secrets.linkwardenEnv.path;
+        secretRestartTriggers = [ config.age.secrets.linkwardenEnv.file ];
+      };
 
       loki.enable = true;
 
@@ -280,7 +289,15 @@ in
 
       pairdrop.enable = false;
 
-      paperless.enable = true;
+      paperless = {
+        enable = true;
+        passwordFile = config.age.secrets.paperlessPassword.path;
+        secretEnvironmentFile = config.age.secrets.paperlessEnv.path;
+        secretRestartTriggers = [
+          config.age.secrets.paperlessPassword.file
+          config.age.secrets.paperlessEnv.file
+        ];
+      };
 
       # professional
       dmarc-monitor = {
@@ -288,6 +305,7 @@ in
         imap = {
           host = "${machinesSensitiveVars.OperatingCompany.dmarc.imapHost}";
           username = "${machinesSensitiveVars.OperatingCompany.dmarc.imapUsername}";
+          passwordFile = config.age.secrets.dmarcImapPassword.path;
         };
       };
 
@@ -300,10 +318,13 @@ in
           tunnelId = "${machinesSensitiveVars.OperatingCompany.statsA.tunnelId}";
           credentialsFile = config.age.secrets.matomoCloudflared.path;
         };
+        secretRestartTriggers = [ config.age.secrets.matomoCloudflared.file ];
       };
 
       open-seo = {
         enable = true;
+        secretEnvironmentFile = config.age.secrets.openSeoEnv.path;
+        secretRestartTriggers = [ config.age.secrets.openSeoEnv.file ];
         homepage.category = "${machinesSensitiveVars.OperatingCompany.name}";
       };
 
@@ -331,6 +352,10 @@ in
           tunnelId = "${machinesSensitiveVars.OperatingCompany.statsW.tunnelId}";
           credentialsFile = config.age.secrets.umamiCloudflared.path;
         };
+        secretRestartTriggers = [
+          config.age.secrets.umamiAppSecretFile.file
+          config.age.secrets.umamiCloudflared.file
+        ];
       };
 
       prometheus = {
@@ -342,6 +367,14 @@ in
           enable = true;
           credentialsFile = config.age.secrets.watchdogPingUrlMainServer.path;
         };
+        grafana.secretKeyFile = config.age.secrets.grafanaSecretKeyFile.path;
+        grafana.adminPasswordFile = config.age.secrets.grafanaAdminPassword.path;
+        secretRestartTriggers = [
+          config.age.secrets.telegramCredentials.file
+          config.age.secrets.watchdogPingUrlMainServer.file
+          config.age.secrets.grafanaSecretKeyFile.file
+          config.age.secrets.grafanaAdminPassword.file
+        ];
         blackbox.hostSpecificTargets =
           let
             blackbox = import ../../../../lib/blackbox.nix { inherit lib; };
@@ -363,21 +396,48 @@ in
           );
       };
 
+      # enabled by prometheus.fritzboxExporter
+      fritzbox-exporter = {
+        secretEnvironmentFile = config.age.secrets.fritzboxExporterEnv.path;
+        secretRestartTriggers = [ config.age.secrets.fritzboxExporterEnv.file ];
+      };
+
       stirling-pdf.enable = true;
       bentopdf.enable = true;
 
       syncthing = {
         enable = true;
         guiPasswordFile = config.age.secrets.syncthingGuiPassword.path;
+        secretRestartTriggers = [ config.age.secrets.syncthingGuiPassword.file ];
       };
 
-      teslamate.enable = true;
-      teslamate-abrp.enable = true;
-      teslamate-telegram-bot.enable = true;
+      teslamate = {
+        enable = true;
+        secretEnvironmentFile = config.age.secrets.teslamateEnv.path;
+        secretRestartTriggers = [
+          config.age.secrets.teslamateEnv.file
+          config.age.secrets.grafanaSecretKeyFile.file
+        ];
+      };
+      teslamate-grafana.secretKeyFile = config.age.secrets.grafanaSecretKeyFile.path;
+      teslamate-abrp = {
+        enable = true;
+        secretEnvironmentFile = config.age.secrets.teslamateEnvABRP.path;
+        secretRestartTriggers = [ config.age.secrets.teslamateEnvABRP.file ];
+      };
+      teslamate-telegram-bot = {
+        enable = true;
+        secretsFile = config.age.secrets.teslamateEnvTelegramBot.path;
+        secretRestartTriggers = [ config.age.secrets.teslamateEnvTelegramBot.file ];
+      };
 
       uptime-kuma.enable = false;
 
-      vaultwarden.enable = true;
+      vaultwarden = {
+        enable = true;
+        secretEnvironmentFile = config.age.secrets.vaultwardenEnv.path;
+        secretRestartTriggers = [ config.age.secrets.vaultwardenEnv.file ];
+      };
     };
   };
 }

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -36,8 +37,15 @@ in
     appSecretFile = lib.mkOption {
       type = with lib.types; nullOr path;
       default = null;
-      description = "Path to a file containing the application secret for Umami.";
+      description = ''
+        Path to a file containing the application secret for Umami, used for signing user sessions.
+        Expected content:
+
+            <secure random string, generate with `openssl rand -base64 32`>
+      '';
+      example = "/run/secrets/umami-app-secret";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     trackerScriptName = lib.mkOption {
       type = lib.types.str;
       default = "script.js";
@@ -108,12 +116,22 @@ in
       };
       credentialsFile = lib.mkOption {
         type = lib.types.path;
-        description = "Path to the Cloudflare Tunnel credentials file.";
-        example = lib.literalExpression ''
-          pkgs.writeText "cloudflare-credentials.json" '''
-          {"AccountTag":"secret"."TunnelSecret":"secret","TunnelID":"secret","Endpoint":""}
-          '''
+        description = ''
+          Path to the Cloudflare Tunnel credentials file.
+
+          First get an account certificate (cert.pem) by running:
+          `nix run nixpkgs#cloudflared -- tunnel login <the-token-you-see-in-dashboard>`
+
+          Then get the credentials file (<TUNNEL-UUID>.json) which is needed here:
+          `nix run nixpkgs#cloudflared -- tunnel create <tunnel-name>`
+
+          See https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-permissions/
+
+          Expected content:
+
+              {"AccountTag":"<secret>","TunnelSecret":"<secret>","TunnelID":"<secret>","Endpoint":""}
         '';
+        example = "/run/secrets/umami-cloudflared";
       };
     };
     blackbox.targets = import ../../../../lib/options/blackboxTargets.nix {
@@ -144,6 +162,8 @@ in
         TRACKER_SCRIPT_NAME = [ cfg.trackerScriptName ];
       };
     };
+
+    systemd.services."umami".restartTriggers = cfg.secretRestartTriggers;
 
     # Patched recorder script to use custom record api endpoint if not using default endpoint name
     systemd.services."umami".wants = lib.mkIf (cfg.recordApiEndpoint != defaultRecordApiEndpoint) [
@@ -342,6 +362,9 @@ in
         };
       };
     };
-    systemd.services."cloudflared-tunnel-${cfg.cloudflared.tunnelId}".after = [ "nss-lookup.target" ];
+    systemd.services."cloudflared-tunnel-${cfg.cloudflared.tunnelId}" = {
+      after = [ "nss-lookup.target" ];
+      restartTriggers = cfg.secretRestartTriggers;
+    };
   };
 }

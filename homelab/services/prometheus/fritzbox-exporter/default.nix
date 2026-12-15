@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -16,18 +17,18 @@ in
       description = "Enable ${service}";
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. USERNAME, PASSWORD, GATEWAY_URL and GATEWAY_LUAURL";
-      type = with lib.types; nullOr path;
-      default = config.age.secrets.fritzboxExporterEnv.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "fritzbox-exporter-secret-environment" '''
-          USERNAME='your FritzBox username goes here'
-          PASSWORD='your FritzBox password goes here'
-          GATEWAY_URL='http://<your FritzBox IP>:49000'
-          GATEWAY_LUAURL='http://<your FritzBox IP>'
-        '''
+      description = ''
+        File with secret environment variables. Expected content:
+
+            USERNAME='<FritzBox username>'
+            PASSWORD='<FritzBox password>'
+            GATEWAY_URL='http://<FritzBox IP>:49000'
+            GATEWAY_LUAURL='http://<FritzBox IP>'
       '';
+      type = with lib.types; nullOr path;
+      example = "/run/secrets/fritzbox-exporter-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     fiberMetrics = lib.mkOption {
       type = lib.types.bool;
       default = false;
@@ -150,6 +151,7 @@ in
         after = [ "network-online.target" ];
         wants = [ "network-online.target" ];
         wantedBy = [ "multi-user.target" ];
+        restartTriggers = cfg.secretRestartTriggers;
         environment = {
           LISTEN_ADDRESS = "127.0.0.1:${toString cfg.prometheus.listenPort}";
         };

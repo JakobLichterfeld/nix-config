@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   machinesSensitiveVars,
   pkgsUnstable,
   inputs,
@@ -55,15 +56,16 @@ in
       default = "syncthing";
     };
     guiPasswordFile = lib.mkOption {
-      description = "Path to file containing the plaintext password for Syncthing's GUI.";
+      description = ''
+        Path to file containing the plaintext password for Syncthing's GUI. Expected content:
+
+            <password>
+      '';
       type = with lib.types; nullOr path;
       default = null;
-      example = lib.literalExpression ''
-        pkgs.writeText "syncthingGuiPassword" '''
-          <your-gui-password>
-        '''
-      '';
+      example = "/run/secrets/syncthing-gui-password";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Syncthing";
@@ -146,7 +148,7 @@ in
           # With GUI auth enabled, /metrics requires credentials too and Prometheus got 403.
           # Considered alternative: basic_auth in the scrape config with the GUI credentials. Rejected because
           # Syncthing has no dedicated metrics token — the scraper would hold the admin GUI password (violates
-          # least privilege) and need read access to the agenix secret owned by the syncthing user.
+          # least privilege) and need read access to the secret file owned by the syncthing user.
           # Decision: serve metrics without auth and restrict by network instead — the GUI binds to loopback
           # only, and the Caddy vhost below blocks /metrics externally. Accepted risk: any local process can
           # read the (read-only) metrics, which merely expose folder/device IDs.
@@ -170,9 +172,7 @@ in
     # Otherwise, syncthing-init will not be restarted during a switch (guiPasswordFile is
     # a fixed path). Trigger the encrypted source file so that a password change is automatically
     # applied during the next switch.
-    systemd.services.syncthing-init.restartTriggers = [
-      cfg.guiPasswordFile
-    ];
+    systemd.services.syncthing-init.restartTriggers = cfg.secretRestartTriggers;
 
     services.caddy.virtualHosts."${cfg.url}" = {
       useACMEHost = homelab.baseDomain;

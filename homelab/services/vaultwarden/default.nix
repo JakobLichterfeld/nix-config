@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgsUnstable,
   inputs,
   ...
@@ -33,17 +34,16 @@ in
       default = 8222;
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. ADMIN_TOKEN and SMTP_PASSWORD";
-      type = with lib.types; nullOr path;
-      default = config.age.secrets.vaultwardenEnv.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "owntracks-recorder-secret-environment" '''
-          ADMIN_TOKEN=$argon2id$v=19$m=65540,t=3,p=4$...
-          SMTP_PASSWORD=<your-smtp-password>
+      description = ''
+        File with secret environment variables. Expected content:
 
-        '''
+            ADMIN_TOKEN=$argon2id$v=19$m=65540,t=3,p=4$...
+            SMTP_PASSWORD=<your-smtp-password, with gmail an app specific password, see https://myaccount.google.com/apppasswords>
       '';
+      type = with lib.types; nullOr path;
+      example = "/run/secrets/vaultwarden-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Vaultwarden";
@@ -124,6 +124,7 @@ in
     systemd.services.vaultwarden = {
       after = [ "postgresql.target" ];
       requires = [ "postgresql.target" ];
+      restartTriggers = cfg.secretRestartTriggers;
     };
 
     services.caddy.virtualHosts."${cfg.url}" = {

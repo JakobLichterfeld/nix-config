@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -26,8 +27,13 @@ in
       default = hl.services.paperless.enable;
     };
     passwordFile = lib.mkOption {
-      description = "File with password to the Restic repository";
+      description = ''
+        File with password to the Restic repository. Expected content:
+
+            <password>
+      '';
       type = lib.types.path;
+      example = "/run/secrets/restic-password";
     };
     s3.enable = lib.mkOption {
       description = "Enable S3 backups for application state directories";
@@ -40,16 +46,17 @@ in
       type = lib.types.str;
     };
     s3.environmentFile = lib.mkOption {
-      description = "File with S3 credentials";
-      type = lib.types.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "restic-s3-environment" '''
-          AWS_DEFAULT_REGION=eu-central-1
-          AWS_ACCESS_KEY_ID=
-          AWS_SECRET_ACCESS_KEY=
-        '''
+      description = ''
+        File with S3 credentials. Expected content:
+
+            AWS_DEFAULT_REGION=<region>
+            AWS_ACCESS_KEY_ID=<access key id>
+            AWS_SECRET_ACCESS_KEY=<secret access key>
       '';
+      type = lib.types.path;
+      example = "/run/secrets/restic-s3-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     s3.useTarball = lib.mkOption {
       description = "Whether to bundle all backup files into a single tarball before uploading. This drastically reduces the number of S3 API transactions, which is necessary for services with a low free transaction limit. The downside is less granular deduplication.";
       default = false;
@@ -224,6 +231,7 @@ in
           description = "Restic Exporter for ${name} repository";
           wantedBy = [ "multi-user.target" ];
           after = [ "network.target" ];
+          restartTriggers = cfg.secretRestartTriggers;
           environment =
             let
               isS3 = lib.strings.hasPrefix "s3:" exporterConfig.repository;

@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   inputs,
   ...
@@ -22,6 +23,18 @@ in
     enable = lib.mkEnableOption {
       description = "Enable ${service}";
     };
+    secretEnvironmentFile = lib.mkOption {
+      description = ''
+        File with secret environment variables. Expected content:
+
+            USER_TOKEN=<token>
+            CAR_NUMBER=<number>
+            CAR_MODEL=<model>
+      '';
+      type = lib.types.path;
+      example = "/run/secrets/teslamate-abrp-env";
+    };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
   };
 
   config = lib.mkIf cfg.enable {
@@ -51,7 +64,7 @@ in
               finalImageTag = teslamate-abrp-version;
             };
             autoStart = true;
-            environmentFiles = [ config.age.secrets.teslamateEnvABRP.path ];
+            environmentFiles = [ cfg.secretEnvironmentFile ];
             environment = {
               MQTT_SERVER = "host.containers.internal";
               MQTT_PORT = "${toString config.homelab.services.teslamate.mqtt.listenPort}";
@@ -75,6 +88,7 @@ in
         "teslamate.service"
       ];
       wants = [ "network-online.target" ];
+      restartTriggers = cfg.secretRestartTriggers;
     };
   };
 }

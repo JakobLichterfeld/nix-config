@@ -31,9 +31,13 @@ in
             };
             passwordFile = lib.mkOption {
               type = lib.types.path;
-              description = "Path to the encrypted Samba password file";
+              description = ''
+                Path to the Samba password file. Expected content:
+
+                    <password>
+              '';
               default = /dev/null; # default to no password file
-              example = "/path/to/passwordFile";
+              example = "/run/secrets/samba-password";
             };
           };
         }
@@ -43,12 +47,11 @@ in
         [
           {
             username = "userOne";
-            passwordFile = "/path/to/passwordFileForUserOne";
+            passwordFile = "/run/secrets/samba-password-user-one";
           }
           {
-            userTwo = {
-              passwordFile = "/path/to/passwordFileForUserTwo";
-            };
+            username = "userTwo";
+            passwordFile = "/run/secrets/samba-password-user-two";
           }
         ]
       '';

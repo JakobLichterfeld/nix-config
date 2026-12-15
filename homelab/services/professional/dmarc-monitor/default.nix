@@ -67,13 +67,17 @@ in
       };
       passwordFile = lib.mkOption {
         type = lib.types.path;
-        default = config.age.secrets.dmarcImapPassword.path;
+        example = "/run/secrets/dmarc-imap-password";
         description = ''
-          File containing the password of the report mailbox. The mailbox check
+          File containing the plain IMAP password of the report mailbox. The mailbox check
           and the monitor read it directly at connect time via a shared secret
           group; it never crosses a shell, a configuration file or the Nix
           store. A store path assigned here would be world-readable like any
           other store path.
+
+          Expected content:
+
+              <password>
         '';
       };
     };
@@ -132,7 +136,7 @@ in
   config =
     let
       # The monitor and the check run with DynamicUser, so their transient
-      # users cannot own the agenix secret. A dedicated group on the secret
+      # users cannot own the secret file. A dedicated group on the secret
       # plus SupplementaryGroups on both units hands the password over without
       # giving up the hardening that DynamicUser implies.
       secretGroup = "dmarc-secret";

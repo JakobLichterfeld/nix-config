@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgsUnstable,
   inputs,
   ...
@@ -37,16 +38,16 @@ in
       default = 3010;
     };
     secretEnvironmentFile = lib.mkOption {
-      description = "File with secret environment variables, e.g. NEXTAUTH_SECRET and POSTGRES_PASSWORD";
-      type = with lib.types; nullOr path;
-      default = config.age.secrets.linkwardenEnv.path;
-      example = lib.literalExpression ''
-        pkgs.writeText "linkwarden-secret-environment" '''
-          NEXTAUTH_SECRET=<secret>
-          POSTGRES_PASSWORD=<pass>
-        '''
+      description = ''
+        File with secret environment variables. Expected content:
+
+            NEXTAUTH_SECRET=<secret, generate with `openssl rand -base64 32`>
+            POSTGRES_PASSWORD=<pass, optional>
       '';
+      type = with lib.types; nullOr path;
+      example = "/run/secrets/linkwarden-env";
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     database = {
       port = lib.mkOption {
         type = lib.types.int;
@@ -100,6 +101,10 @@ in
       # environment = { }; # https://docs.linkwarden.app/self-hosting/environment-variables
       environmentFile = lib.mkIf (cfg.secretEnvironmentFile != null) cfg.secretEnvironmentFile; # Path to a file containing environment variables, for example for NEXTAUTH_SECRET=<secret>,   POSTGRES_PASSWORD=<pass>
     };
+
+    # Both units of the nixpkgs module load the environment file.
+    systemd.services.linkwarden.restartTriggers = cfg.secretRestartTriggers;
+    systemd.services.linkwarden-worker.restartTriggers = cfg.secretRestartTriggers;
 
     services.caddy.virtualHosts."${cfg.url}" = {
       useACMEHost = homelab.baseDomain;

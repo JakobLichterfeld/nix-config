@@ -1,6 +1,7 @@
 {
   config,
   lib,
+  homelabLib,
   pkgs,
   ...
 }:
@@ -98,14 +99,25 @@ in
       };
       credentialsFile = lib.mkOption {
         type = lib.types.path;
-        description = "Path to the Cloudflare Tunnel credentials file.";
-        example = lib.literalExpression ''
-          pkgs.writeText "cloudflare-credentials.json" '''
-          {"AccountTag":"secret"."TunnelSecret":"secret","TunnelID":"secret","Endpoint":""}
-          '''
+        description = ''
+          Path to the Cloudflare Tunnel credentials file.
+
+          First get an account certificate (cert.pem) by running:
+          `nix run nixpkgs#cloudflared -- tunnel login <the-token-you-see-in-dashboard>`
+
+          Then get the credentials file (<TUNNEL-UUID>.json) which is needed here:
+          `nix run nixpkgs#cloudflared -- tunnel create <tunnel-name>`
+
+          See https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/do-more-with-tunnels/local-management/tunnel-permissions/
+
+          Expected content:
+
+              {"AccountTag":"<secret>","TunnelSecret":"<secret>","TunnelID":"<secret>","Endpoint":""}
         '';
+        example = "/run/secrets/matomo-cloudflared";
       };
     };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     blackbox.targets = import ../../../../lib/options/blackboxTargets.nix {
       inherit lib;
       defaultTargets =
@@ -355,7 +367,10 @@ in
           };
         };
       };
-      systemd.services."cloudflared-tunnel-${cfg.cloudflared.tunnelId}".after = [ "nss-lookup.target" ];
+      systemd.services."cloudflared-tunnel-${cfg.cloudflared.tunnelId}" = {
+        after = [ "nss-lookup.target" ];
+        restartTriggers = cfg.secretRestartTriggers;
+      };
     })
     (lib.mkIf cfg.enableConsole {
       # idiomatic way to access matomo console
