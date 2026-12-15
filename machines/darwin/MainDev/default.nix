@@ -54,7 +54,12 @@ in
 
   environment.systemPackages =
     with inputs.nixpkgs-unstable.legacyPackages."${pkgs.stdenv.hostPlatform.system}";
-    pkgs.callPackage ./packages.nix { };
+    pkgs.callPackage ./packages.nix { }
+    ++ [
+      # Used by `nix run .#deployMainServer` and not in any binary cache. Being part of the
+      # system keeps garbage collection from forcing a rebuild from source on the next deploy.
+      inputs.deploy-rs.packages."${pkgs.stdenv.hostPlatform.system}".deploy-rs
+    ];
 
   # PATH for the fvm global Flutter SDK (fvm: ./packages.nix)
   environment.systemPath = [
