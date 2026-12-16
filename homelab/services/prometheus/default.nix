@@ -1056,51 +1056,6 @@ in
                             description = "A query in query.yaml may be buggy.";
                           };
                         }
-                        {
-                          # Postgresql bloat index high (> 80%)
-                          # from https://samber.github.io/awesome-prometheus-alerts/rules
-                          # See https://github.com/samber/awesome-prometheus-alerts/issues/289#issuecomment-1164842737
-                          alert = "PostgresqlBloatIndexHigh(>80%)";
-                          expr = ''pg_bloat_btree_bloat_pct > 80 and on (idxname) (pg_bloat_btree_real_size > 100000000)'';
-                          for = "1h";
-                          labels = {
-                            severity = "warning";
-                          };
-                          annotations = {
-                            summary = "index {{ $labels.idxname }} bloated ({{ $value | humanize }} %) (instance {{ $labels.instance }})";
-                            description = "Execute `REINDEX INDEX CONCURRENTLY {{ $labels.idxname }};`";
-                          };
-                        }
-                        {
-                          # Postgresql bloat table high (> 80%)
-                          # from https://samber.github.io/awesome-prometheus-alerts/rules
-                          # See https://github.com/samber/awesome-prometheus-alerts/issues/289#issuecomment-1164842737
-                          alert = "PostgresqlBloatTableHigh(>80%)";
-                          expr = ''pg_bloat_table_bloat_pct > 80 and on (relname) (pg_bloat_table_real_size > 200000000)'';
-                          for = "1h";
-                          labels = {
-                            severity = "warning";
-                          };
-                          annotations = {
-                            summary = "table {{ $labels.relname }} bloated ({{ $value | humanize }} %) (instance {{ $labels.instance }})";
-                            description = "Execute `VACUUM {{ $labels.relname }};`";
-                          };
-                        }
-                        {
-                          # Postgresql invalid index
-                          # from https://samber.github.io/awesome-prometheus-alerts/rules
-                          # See https://github.com/samber/awesome-prometheus-alerts/issues/289#issuecomment-1164842737
-                          alert = "PostgresqlInvalidIndex";
-                          expr = ''pg_general_index_info_pg_relation_size{indexrelname=~".*ccnew.*"}'';
-                          for = "6h";
-                          labels = {
-                            severity = "warning";
-                          };
-                          annotations = {
-                            summary = "invalid index {{ $labels.indexrelname }} (instance {{ $labels.instance }})";
-                            description = "Leftover ccnew index from an interrupted REINDEX CONCURRENTLY.";
-                          };
-                        }
                       ];
                     }
                   ];
