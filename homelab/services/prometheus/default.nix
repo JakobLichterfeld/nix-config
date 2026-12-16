@@ -25,6 +25,10 @@ let
   # file is handed over as a systemd credential.
   watchdogCredential = "watchdog-ping-url";
 
+  # The PostgreSQL exporter connects via the UNIX socket with peer auth, so it needs no password,
+  # but its database role must be named like the system user it runs as.
+  postgresqlExporterUser = config.services.prometheus.exporters.postgres.user;
+
   # Stable UID of the Loki data source: single source of truth for the data source
   # provisioning and for links into Grafana Explore.
   grafanaLokiDatasourceUid = "loki";
@@ -592,6 +596,7 @@ in
               listenAddress = "0.0.0.0";
               port = cfg.postgresqlExporter.listenPort;
               telemetryPath = "/metrics";
+              dataSourceName = "user=${postgresqlExporterUser} dbname=postgres host=/run/postgresql port=${toString config.services.postgresql.settings.port} sslmode=disable";
             };
 
             zfs = {
@@ -1263,6 +1268,15 @@ in
       systemd.services.alertmanager.serviceConfig.LoadCredential = [
         "${watchdogCredential}:${cfg.watchdog.credentialsFile}"
       ];
+    })
+    (lib.mkIf (cfg.enable && config.services.postgresql.enable) {
+      services.postgresql.ensureUsers = [ { name = postgresqlExporterUser; } ];
+      # ensureUsers cannot grant role memberships; pg_monitor may read all statistics, but no table contents
+      systemd.services.postgresql-setup.postStart = ''
+        psql -d postgres -c 'GRANT pg_monitor TO "${postgresqlExporterUser}"'
+      '';
+      # the role exists only after the setup, and PostgresqlDown fires without delay
+      systemd.services.prometheus-postgres-exporter.after = [ "postgresql.target" ];
     })
     (lib.mkIf (cfg.fritzboxExporter.enable && cfg.enable) {
       homelab.services.fritzbox-exporter = {

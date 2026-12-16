@@ -19,15 +19,13 @@ in
     };
     secretEnvironmentFile = lib.mkOption {
       description = ''
-        File with secret environment variables, also read by the PostgreSQL exporter.
-        Expected content:
+        File with secret environment variables. Expected content:
 
             ENCRYPTION_KEY=<secret>
             DATABASE_PASS=<password>
             RELEASE_COOKIE='<secret>'
             DATABASE_TIMEOUT=<timeout>
             TZ=<time zone>
-            DATA_SOURCE_NAME=postgres://<user>:<password>@<host>:<port>/<database>?sslmode=disable
       '';
       type = lib.types.path;
       example = "/run/secrets/teslamate-env";
@@ -204,20 +202,8 @@ in
       '';
     };
 
-    # Prometheus exporter for PostgreSQL
-    services.prometheus.exporters.postgres.environmentFile = cfg.secretEnvironmentFile;
-    # the Environment file must contain the following with real values:
-    # DATA_SOURCE_NAME=postgres://${cfg.postgres.user}:${DATABASE_PASS}@${cfg.postgres.host}:${cfg.postgres.listenPort}/${cfg.postgres.database}?sslmode=disable
-    services.prometheus.exporters.postgres.dataSourceName = "$DATA_SOURCE_NAME"; # as the eventsub is not implemented for this exporter, we must use the complete data source name
-
-    # TeslaMate and the PostgreSQL exporter load the environment file at start, Grafana its
-    # secret key.
+    # TeslaMate loads the environment file at start, Grafana its secret key.
     systemd.services.teslamate.restartTriggers = cfg.secretRestartTriggers;
-    systemd.services.prometheus-postgres-exporter =
-      lib.mkIf config.services.prometheus.exporters.postgres.enable
-        {
-          restartTriggers = cfg.secretRestartTriggers;
-        };
     systemd.services.grafana = lib.mkIf config.services.grafana.enable {
       restartTriggers = cfg.secretRestartTriggers;
     };
