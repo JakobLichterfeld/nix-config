@@ -68,13 +68,13 @@ mkdir -p /mnt/etc/nixos
 git clone https://github.com/JakobLichterfeld/nix-config.git /mnt/etc/nixos
 ```
 
-Put the private and GPG key into place (required for secret management)
+Put the age and git-crypt key into place (required for secret management)
 
 ```bash
 mkdir -p /mnt/persist/ssh
 exit
 scp ~/.config/age/main_server_pq root@nixos_installation_ip:/mnt/persist/ssh/age_pq
-scp ~/.ssh/nix-config_local.key.asc root@nixos_installation_ip:/mnt/persist/ssh/nix-config_local.key.asc
+scp ~/.config/age/git_crypt_pq root@nixos_installation_ip:/mnt/persist/ssh/git_crypt_pq
 ssh -A nixos@nixos_installation_ip
 chmod 700 /mnt/persist/ssh
 chmod 600 /mnt/persist/ssh/*
@@ -85,7 +85,7 @@ Unlock the git-crypt vault
 ```bash
 cd /mnt/etc/nixos
 chown -R root:root .
-git-crypt unlock /mnt/persist/ssh/nix-config_local.key.asc
+git-crypt unlock /mnt/persist/ssh/git_crypt_pq
 ```
 
 Install system

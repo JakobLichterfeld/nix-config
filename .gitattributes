@@ -1,35 +1,35 @@
 .gitattributes !filter !diff
 # old
-machines.nix filter=git-crypt diff=git-crypt
-machinesSensitiveVars.nix filter=git-crypt diff=git-crypt
+machines.nix filter=git-crypt-pq diff=git-crypt-pq
+machinesSensitiveVars.nix filter=git-crypt-pq diff=git-crypt-pq
 
-services/homepage/bookmarks.yaml filter=git-crypt diff=git-crypt
-services/homepage/services.yaml filter=git-crypt diff=git-crypt
+services/homepage/bookmarks.yaml filter=git-crypt-pq diff=git-crypt-pq
+services/homepage/services.yaml filter=git-crypt-pq diff=git-crypt-pq
 
-services/blocky/blacklist.txt filter=git-crypt diff=git-crypt
-services/blocky/whitelist.txt filter=git-crypt diff=git-crypt
-homelab/services/blocky/blacklist.txt filter=git-crypt diff=git-crypt
-homelab/services/blocky/whitelist.txt filter=git-crypt diff=git-crypt
-**/blacklist.txt filter=git-crypt diff=git-crypt
-**/whitelist.txt filter=git-crypt diff=git-crypt
+services/blocky/blacklist.txt filter=git-crypt-pq diff=git-crypt-pq
+services/blocky/whitelist.txt filter=git-crypt-pq diff=git-crypt-pq
+homelab/services/blocky/blacklist.txt filter=git-crypt-pq diff=git-crypt-pq
+homelab/services/blocky/whitelist.txt filter=git-crypt-pq diff=git-crypt-pq
+**/blacklist.txt filter=git-crypt-pq diff=git-crypt-pq
+**/whitelist.txt filter=git-crypt-pq diff=git-crypt-pq
 
 # actually used
-machinesSensitiveVars.json filter=git-crypt diff=git-crypt
+machinesSensitiveVars.json filter=git-crypt-pq diff=git-crypt-pq
 
-homelab/services/blocky/denylists.txt filter=git-crypt diff=git-crypt
-homelab/services/blocky/allowlists.txt filter=git-crypt diff=git-crypt
-**/denylists.txt filter=git-crypt diff=git-crypt
-**/allowlists.txt filter=git-crypt diff=git-crypt
+homelab/services/blocky/denylists.txt filter=git-crypt-pq diff=git-crypt-pq
+homelab/services/blocky/allowlists.txt filter=git-crypt-pq diff=git-crypt-pq
+**/denylists.txt filter=git-crypt-pq diff=git-crypt-pq
+**/allowlists.txt filter=git-crypt-pq diff=git-crypt-pq
 
-users/jakob/git.nix filter=git-crypt diff=git-crypt
-**/git.nix  filter=git-crypt diff=git-crypt
+users/jakob/git.nix filter=git-crypt-pq diff=git-crypt-pq
+**/git.nix  filter=git-crypt-pq diff=git-crypt-pq
 
-users/jakob/ssh.nix filter=git-crypt diff=git-crypt
-**/ssh.nix filter=git-crypt diff=git-crypt
+users/jakob/ssh.nix filter=git-crypt-pq diff=git-crypt-pq
+**/ssh.nix filter=git-crypt-pq diff=git-crypt-pq
 
-machines/darwin/MainDev/manualSensitive.nix filter=git-crypt diff=git-crypt
-machines/darwin/manualSensitive.nix filter=git-crypt diff=git-crypt
-**/manualSensitive.nix filter=git-crypt diff=git-crypt
+machines/darwin/MainDev/manualSensitive.nix filter=git-crypt-pq diff=git-crypt-pq
+machines/darwin/manualSensitive.nix filter=git-crypt-pq diff=git-crypt-pq
+**/manualSensitive.nix filter=git-crypt-pq diff=git-crypt-pq
 
-modules/data-indexer/sensitive.nix filter=git-crypt diff=git-crypt
-**/sensitive.nix filter=git-crypt diff=git-crypt
+modules/data-indexer/sensitive.nix filter=git-crypt-pq diff=git-crypt-pq
+**/sensitive.nix filter=git-crypt-pq diff=git-crypt-pq

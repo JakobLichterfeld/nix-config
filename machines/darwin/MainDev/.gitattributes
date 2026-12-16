@@ -1,2 +1,2 @@
 .gitattributes !filter !diff
-manualSensitive.nix filter=git-crypt diff=git-crypt
+manualSensitive.nix filter=git-crypt-pq diff=git-crypt-pq

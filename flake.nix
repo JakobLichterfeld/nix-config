@@ -351,7 +351,7 @@
 
                   mkdir -p "$extra_files/persist/ssh"
                   cp "$HOME/.config/age/wsl_env_data_indexer_pq" "$extra_files/persist/ssh/age_pq"
-                  cp "$HOME/.ssh/nix-config_local.key.asc" "$extra_files/persist/ssh/nix-config_local.key.asc"
+                  cp "$HOME/.config/age/git_crypt_pq" "$extra_files/persist/ssh/git_crypt_pq"
 
                   # Evaluate and build as the invoking user, only the tarball builder itself needs root.
                   tarball_builder=$(nix build --no-link --print-out-paths \

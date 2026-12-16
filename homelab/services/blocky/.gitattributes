@@ -1,8 +1,8 @@
 .gitattributes !filter !diff
 # old
-blacklist.txt filter=git-crypt diff=git-crypt
-whitelist.txt filter=git-crypt diff=git-crypt
+blacklist.txt filter=git-crypt-pq diff=git-crypt-pq
+whitelist.txt filter=git-crypt-pq diff=git-crypt-pq
 
 # actually used
-denylists.txt filter=git-crypt diff=git-crypt
-allowlists.txt filter=git-crypt diff=git-crypt
+denylists.txt filter=git-crypt-pq diff=git-crypt-pq
+allowlists.txt filter=git-crypt-pq diff=git-crypt-pq
