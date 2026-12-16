@@ -7,7 +7,7 @@
 }:
 
 {
-  age.identityPaths = [ "/persist/ssh/id_ed25519_wsl_env_data_indexer" ];
+  age.identityPaths = [ "/persist/ssh/age_pq" ];
 
   wsl = {
     enable = true;

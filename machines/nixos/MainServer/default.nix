@@ -9,7 +9,7 @@ let
   hl = config.homelab;
 in
 {
-  age.identityPaths = [ "/persist/ssh/id_ed25519_main_server" ];
+  age.identityPaths = [ "/persist/ssh/age_pq" ];
 
   nixpkgs.config.packageOverrides = pkgs: {
     vaapiIntel = pkgs.vaapiIntel.override { enableHybridCodec = true; };

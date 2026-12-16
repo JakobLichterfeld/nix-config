@@ -350,7 +350,7 @@
                   trap 'rm -rf "$extra_files"' EXIT
 
                   mkdir -p "$extra_files/persist/ssh"
-                  cp "$HOME/.ssh/id_ed25519_wsl_env_data_indexer" "$extra_files/persist/ssh/id_ed25519_wsl_env_data_indexer"
+                  cp "$HOME/.config/age/wsl_env_data_indexer_pq" "$extra_files/persist/ssh/age_pq"
                   cp "$HOME/.ssh/nix-config_local.key.asc" "$extra_files/persist/ssh/nix-config_local.key.asc"
 
                   # Evaluate and build as the invoking user, only the tarball builder itself needs root.

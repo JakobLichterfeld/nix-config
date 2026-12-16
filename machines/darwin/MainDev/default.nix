@@ -18,7 +18,7 @@ in
     ./secrets
   ];
 
-  age.identityPaths = [ "/var/lib/agenix/id_ed25519" ];
+  age.identityPaths = [ "/var/lib/agenix/age_pq" ];
 
   networking = {
     hostName = machinesSensitiveVars.MainDev.hostName;

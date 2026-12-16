@@ -73,7 +73,7 @@ Put the private and GPG key into place (required for secret management)
 ```bash
 mkdir -p /mnt/persist/ssh
 exit
-scp ~/.ssh/id_ed25519_main_server root@nixos_installation_ip:/mnt/persist/ssh/id_ed25519_main_server
+scp ~/.config/age/main_server_pq root@nixos_installation_ip:/mnt/persist/ssh/age_pq
 scp ~/.ssh/nix-config_local.key.asc root@nixos_installation_ip:/mnt/persist/ssh/nix-config_local.key.asc
 ssh -A nixos@nixos_installation_ip
 chmod 700 /mnt/persist/ssh

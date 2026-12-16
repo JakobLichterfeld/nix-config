@@ -109,4 +109,7 @@
     nvd # package-level diff between system generations (nvd diff /run/current-system ./result)
   ];
 
+  # Refuse to encrypt secrets to keys a quantum computer could break, the repository is public
+  environment.variables.AGE_PQC_REQUIRED = "ALLOW_ONLY_DECRYPT";
+
 }

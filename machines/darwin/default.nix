@@ -107,6 +107,9 @@ in
     ++ (import ./packages.nix { inherit pkgs; })
   );
 
+  # Refuse to encrypt secrets to keys a quantum computer could break, the repository is public
+  environment.variables.AGE_PQC_REQUIRED = "ALLOW_ONLY_DECRYPT";
+
   services.tailscale.enable = true;
 
   # Raise the open file limit for all processes (macOS default soft limit is 256)
