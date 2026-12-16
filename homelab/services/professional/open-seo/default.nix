@@ -11,12 +11,12 @@ let
   cfg = config.homelab.services.${service};
   homelab = config.homelab;
   open-seo-image = "ghcr.io/every-app/open-seo";
-  open-seo-version = "v0.1.35";
+  open-seo-version = "v0.1.36";
   # Digest and hash of the image, both change with the version. To get them, run this
   # in the repository with VERSION replaced and copy imageDigest and hash from its output:
   # nix run --inputs-from . nixpkgs#nix-prefetch-docker -- --image-name ghcr.io/every-app/open-seo --image-tag VERSION --os linux --arch amd64
-  open-seo-image-digest = "sha256:7333e0c993eb466ed3c9b2591a1ab9b282c5d379dc1f56fd472abb9987f9286d";
-  open-seo-image-hash = "sha256-gErpCJ0manvvcKgKtvHn8ZN9RRmLxrYJ18nYsMdrmYw=";
+  open-seo-image-digest = "sha256:74f178f63a218a2874530b5826d88ec66b4c3c4b503a56f6c67606b55bb683cd";
+  open-seo-image-hash = "sha256-5TfGlVjSuto/7ujtKWmuAcgPxawo+kXAI/UwjlcVm9Y=";
   containerPort = 3001; # fixed app port inside the container (image EXPOSE/healthcheck)
 in
 {
