@@ -37,7 +37,7 @@ in
       description = ''
         File with secret environment variables. Expected content:
 
-            ADMIN_TOKEN=$argon2id$v=19$m=65540,t=3,p=4$...
+            ADMIN_TOKEN='<argon2id hash of the admin password, generate with `nix run --inputs-from . nixpkgs#vaultwarden -- hash`>'
             SMTP_PASSWORD=<your-smtp-password, with gmail an app specific password, see https://myaccount.google.com/apppasswords>
       '';
       type = with lib.types; nullOr path;
