@@ -400,6 +400,7 @@ in
       fritzbox-exporter = {
         secretEnvironmentFile = config.age.secrets.fritzboxExporterEnv.path;
         secretRestartTriggers = [ config.age.secrets.fritzboxExporterEnv.file ];
+        usbStorageMetrics = false;
       };
 
       stirling-pdf.enable = true;

@@ -34,6 +34,11 @@ in
       default = false;
       description = "Collect fiber SFP metrics (gateway_fiber_*) via the Lua interface. Enable once the FRITZ!Box uplink is fiber; on DSL the fiber Lua page returns no SFP data and every scrape logs collect errors.";
     };
+    usbStorageMetrics = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Collect USB storage metrics (gateway_data_usb_storage_*) via the Lua interface. Disable if no USB storage is attached to the FRITZ!Box; without it the USB Lua page returns no storage data and every scrape logs collect errors.";
+    };
     metricsFile = lib.mkOption {
       description = "JSON file with the UPnP/TR-064 metric definitions, adapted to the FRITZ!Box model in use";
       type = lib.types.path;
@@ -127,14 +132,14 @@ in
           install -Dm644 metrics-lua.json $out/metrics-lua.json
         '';
       };
-      luaMetricsFile =
-        if cfg.fiberMetrics then
-          cfg.luaMetricsFile
-        else
-          pkgs.runCommand "metrics-lua-nofiber.json" { nativeBuildInputs = [ pkgs.jq ]; } ''
-            jq '.metrics |= map(select(.promDesc.fqName | startswith("gateway_fiber_") | not))' \
-              ${cfg.luaMetricsFile} > $out
-          '';
+      luaMetrics = lib.importJSON cfg.luaMetricsFile;
+      isEnabled =
+        { promDesc, ... }:
+        (cfg.fiberMetrics || !lib.hasPrefix "gateway_fiber_" promDesc.fqName)
+        && (cfg.usbStorageMetrics || !lib.hasPrefix "gateway_data_usb_storage_" promDesc.fqName);
+      luaMetricsFile = pkgs.writeText "metrics-lua.json" (
+        builtins.toJSON (luaMetrics // { metrics = lib.filter isEnabled luaMetrics.metrics; })
+      );
     in
     lib.mkIf cfg.enable {
 
