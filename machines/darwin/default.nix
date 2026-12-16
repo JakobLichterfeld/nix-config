@@ -151,8 +151,6 @@ in
       { app = "/System/Applications/Calculator.app"; }
       # Obsidian
       { app = "/Applications/Obsidian.app"; }
-      # # KeepassXC
-      # { app = "/Applications/KeePassXC.app"; }
       # Bitwarden
       { app = "/Applications/Bitwarden.app"; }
       # Join
