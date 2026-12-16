@@ -1043,7 +1043,7 @@ in
                           };
                         }
                         {
-                          # Postgresql exporter is showing errors. A query may be buggy in query.yaml
+                          # Postgresql exporter is showing errors
                           # from https://samber.github.io/awesome-prometheus-alerts/rules
                           alert = "PostgresqlExporterError";
                           expr = ''pg_exporter_last_scrape_error > 0'';
@@ -1053,7 +1053,7 @@ in
                           };
                           annotations = {
                             summary = "PostgreSQL exporter scrape error (instance {{ $labels.instance }})";
-                            description = "A query in query.yaml may be buggy.";
+                            description = "Check `journalctl -u prometheus-postgres-exporter`.";
                           };
                         }
                       ];
