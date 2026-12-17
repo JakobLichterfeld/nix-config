@@ -154,13 +154,15 @@ in
         periodicArchiveProcessing = true; # Enable periodic archive processing, which generates aggregated reports from the visits.
       };
 
+      # Applies a changed config script (below) on deploy: restarting phpfpm-matomo
+      # runs matomo-setup-update first, as upstream declares it requiredBy/before
+      # that unit. The trigger is needed because switch-to-configuration does not
+      # start matomo-setup-update itself: it is a oneshot that has already exited.
+      systemd.services.phpfpm-matomo.restartTriggers = [
+        config.systemd.services.matomo-setup-update.postStart
+      ];
+
       # Update Matomo Config
-      # NOTE: a changed script does NOT take effect on `nixos-rebuild switch`.
-      # switch-to-configuration only diffs unit files of units that are currently
-      # active, and this is a Type=oneshot without RemainAfterExit, so it is already
-      # dead by then. It runs on boot and whenever phpfpm-matomo restarts (upstream
-      # declares it requiredBy/before that unit). After editing the script, apply it:
-      #   systemctl start matomo-setup-update.service
       systemd.services.matomo-setup-update.postStart =
         (pkgs.writeShellScript "matomo-config-update" ''
           set -e
@@ -193,6 +195,7 @@ in
           | grep -vE '^\s*proxy_client_headers\[\]\s*=' \
           | grep -vE '^\s*trusted_hosts\[\]\s*=' \
           | grep -vE '^\s*noreply_email_address\s*=' \
+          | grep -vE '^\s*enable_update_communication\s*=' \
           > "$CLEAN_CONFIG"
 
           FINAL_CONFIG=$(mktemp)
@@ -229,6 +232,8 @@ in
               if (noreply_email != "") {
                 print "noreply_email_address = \"" noreply_email "\""
               }
+              # Matomo is updated through nixpkgs, so no mails about new core or plugin versions
+              print "enable_update_communication = 0"
             }
           ' "$CLEAN_CONFIG" > "$FINAL_CONFIG"
 
