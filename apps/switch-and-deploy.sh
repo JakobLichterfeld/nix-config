@@ -11,16 +11,16 @@
 #      configuration shows here before it reaches production.
 #   3. Deploy MainServer last.
 
-echo "[1/3] Checking preconditions..."
+step "[1/3] Checking preconditions..."
 enter_repo_root
 require_clean_worktree
 require_in_sync_with_upstream
 
-echo "[2/3] Switching this machine..."
+step "[2/3] Switching this machine..."
 rebuild switch ||
   die "switching this machine failed; MainServer was not deployed."
 
-echo "[3/3] Deploying MainServer..."
+step "[3/3] Deploying MainServer..."
 "${NIX[@]}" run .#deployMainServer ||
   die "deploying MainServer failed; this machine is already switched."
 

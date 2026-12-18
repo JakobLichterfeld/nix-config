@@ -9,10 +9,21 @@ set -euo pipefail
 # shellcheck disable=SC2034 # used by the app scripts this file is put in front of
 NIX=(nix --experimental-features 'nix-command flakes')
 
+# Lines of the app scripts carry a prefix, so they stand out from the output of
+# the tools they call: `step` starts a numbered step and sets it off with an
+# empty line, `substep` names one part of a step.
+step() {
+  printf '\n==> %s\n' "$*"
+}
+
+substep() {
+  echo "--> $*"
+}
+
 # Markers that make the outcome of a run recognizable at a glance in long
 # build output: `ok` once at the successful end of a run, `die` on failure.
 ok() {
-  echo "✅ $*"
+  printf '\n✅ %s\n' "$*"
 }
 
 die() {
