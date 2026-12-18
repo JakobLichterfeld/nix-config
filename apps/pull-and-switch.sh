@@ -9,6 +9,9 @@ enter_repo_root
 # Use --rebase to maintain a clean, linear history, especially for config updates on target machines.
 git pull --rebase ||
   die "pull failed; this machine was not switched."
+# After the pull the checkout can still be ahead of its upstream, so check that
+# this machine switches to exactly the published state.
+require_in_sync_with_upstream
 
 step "[2/2] Rebuilding and switching this machine..."
 rebuild switch ||

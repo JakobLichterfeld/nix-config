@@ -22,12 +22,13 @@ substep() {
 
 # Markers that make the outcome of a run recognizable at a glance in long
 # build output: `ok` once at the successful end of a run, `die` on failure.
+# Both are set off with an empty line like a step.
 ok() {
   printf '\n✅ %s\n' "$*"
 }
 
 die() {
-  echo "❌ Error: $*" >&2
+  printf '\n❌ Error: %s\n' "$*" >&2
   exit 1
 }
 
