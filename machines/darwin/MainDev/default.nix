@@ -13,6 +13,7 @@ let
 in
 {
   imports = [
+    ../../../modules/darwin/default-file-handlers
     ../../../modules/darwin/spotlight-exclusions
     ./github-runner.nix
     ./secrets
@@ -50,6 +51,50 @@ in
           "Library/Application Support/Codex" # browser caches and local storage
           "Library/Application Support/Cursor" # browser caches and local storage
         ];
+  };
+
+  # Source and configuration files, which Xcode and Warp claim otherwise
+  # (Visual Studio Code: ./casks.nix).
+  #
+  # Left out on purpose: .swift and .plist (Xcode), .html (browser), .csv, .txt and .log
+  # (their viewers), and .ts, which macOS takes for an MPEG-2 video.
+  #
+  # Extensions that macOS has no type for, such as .nix, .rs, .go or .dart, cannot be set.
+  system.defaultFileHandlers = {
+    enable = true;
+    handlers = lib.genAttrs [
+      # data and configuration
+      "public.json"
+      ".yaml"
+      ".yml"
+      ".toml"
+      ".xml"
+      ".ini"
+      ".cfg"
+      ".sql"
+      ".proto"
+      ".diff"
+      ".patch"
+      # documentation
+      ".md"
+      ".markdown"
+      # shell
+      ".sh"
+      ".bash"
+      ".zsh"
+      # source code
+      ".py"
+      ".js"
+      ".mjs"
+      ".tsx"
+      ".css"
+      ".rb"
+      ".php"
+      ".c"
+      ".h"
+      ".cpp"
+      ".java"
+    ] (_: "com.microsoft.VSCode");
   };
 
   environment.systemPackages =
