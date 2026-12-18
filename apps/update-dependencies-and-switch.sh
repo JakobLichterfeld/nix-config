@@ -1,79 +1,101 @@
 #!/usr/bin/env bash
-set -e
+# Update flake.lock, publish it as a single commit and switch to the result.
+#
+# Order of the steps:
+#   1. Check all preconditions before anything is modified.
+#   2. Update flake.lock.
+#   3. Verify the new flake.lock before it is published: evaluate every
+#      configuration of the flake and build this machine's system. Other
+#      machines are only evaluated, not built; whether they build shows at
+#      their own deploy.
+#   4. Commit flake.lock.
+#   5. Push it, so the running system is always in git.
+#   6. Switch.
+set -euo pipefail
 
 SUDO_CMD="${SUDO_WRAPPER:-sudo}"
+COMMIT_MESSAGE="chore: update flake.lock with new dependency revisions"
 
-# ensure running in repo root
-REPO_ROOT="$(git rev-parse --show-toplevel 2>/dev/null || true)"
-if [ -z "$REPO_ROOT" ]; then
-  echo "Not a git repository." >&2
-  exit 1
-fi
-cd "$REPO_ROOT"
-
-echo "[1/5] Updating flake.lock..."
-nix --experimental-features 'nix-command flakes' flake update
-
-# ensure there are no other working-tree changes except maybe flake.lock
-status_other="$(git status --porcelain | grep -v 'flake.lock' || true)"
-if [ -n "$status_other" ]; then
-  echo "Refusing to proceed: working tree has changes besides flake.lock:" >&2
-  git status --porcelain | sed -n '1,200p' >&2
-  exit 1
-fi
-
-echo "[2/5] Staging flake.lock..."
-git add flake.lock
-
-# ensure only flake.lock is staged
-staged="$(git diff --cached --name-only || true)"
-if [ -z "$staged" ]; then
-  echo "Nothing staged; aborting." >&2
-  exit 1
-fi
-# allow only flake.lock
-if [ "$(echo "$staged" | wc -l)" -ne 1 ] || [ "$(echo "$staged" | tr -d '\n')" != "flake.lock" ]; then
-  echo "Refusing to commit: staged files are not limited to flake.lock:" >&2
-  echo "$staged" >&2
-  exit 1
-fi
-
-# check that there are no local commits that would be pushed (upstream may be unset)
-branch="$(git rev-parse --abbrev-ref HEAD)"
-upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
-if [ -n "$upstream" ]; then
-  outgoing="$(git rev-list --count "${upstream}..${branch}")"
-  if [ "$outgoing" -ne 0 ]; then
-    echo "Refusing to push because there are local commits to be pushed (would push more than the flake.lock commit)." >&2
-    echo "Run 'git log ${upstream}..${branch}' to inspect." >&2
-    exit 1
-  fi
-fi
-
-echo "[3/5] Committing lockfile..."
-git commit -m "chore: update flake.lock with new dependency revisions" -- flake.lock || {
-  # flake.lock is staged at this point, so a failure is a real error (hook,
-  # signing, identity), never "nothing to commit".
-  echo "Commit failed; aborting before push and rebuild." >&2
+die() {
+  echo "Error: $*" >&2
   exit 1
 }
 
-echo "[4/5] Pushing lockfile to remote..."
-# push only current branch (upstream must exist or will be created)
+rebuild() {
+  local action="$1"
+  if [[ "$(uname -s)" == "Darwin" ]]; then
+    if [[ "$action" == "switch" ]]; then
+      "$SUDO_CMD" darwin-rebuild switch --flake .#
+    else
+      darwin-rebuild "$action" --flake .#
+    fi
+  else
+    nixos-rebuild "$action" --flake .#
+  fi
+}
 
-# Dynamically determine the remote name
-REMOTE_NAME=$(git remote | head -n 1)
-if [ -z "$REMOTE_NAME" ]; then
-  echo "No Git remote found. Please configure a remote repository." >&2
-  exit 1
+echo "[1/6] Checking preconditions..."
+repo_root="$(git rev-parse --show-toplevel)" || die "not inside a git repository."
+cd "$repo_root"
+
+branch="$(git symbolic-ref --quiet --short HEAD)" || die "HEAD is detached; check out a branch first."
+
+# The push target is the configured upstream, so the checks below and the push
+# always refer to the same remote branch.
+remote="$(git config --get "branch.${branch}.remote")" ||
+  die "branch '${branch}' has no upstream; set one with 'git push --set-upstream <remote> ${branch}'."
+remote_ref="$(git config --get "branch.${branch}.merge")" ||
+  die "branch '${branch}' has no upstream branch configured."
+
+status="$(git status --porcelain)"
+if [[ -n "$status" ]]; then
+  echo "$status" >&2
+  die "working tree is not clean; commit or discard the changes above first."
 fi
 
-git push --no-verify "$REMOTE_NAME" "$branch"
-
-if [[ "$(uname)" == "Darwin" ]]; then
-  echo "[5/5] Rebuilding and switching macOS system..."
-  $SUDO_CMD darwin-rebuild switch --flake .#
-else
-  echo "[5/5] Rebuilding and switching Linux system..."
-  nixos-rebuild switch --flake .#
+# Local branch and upstream must be identical, so the push contains exactly the
+# flake.lock commit and cannot be rejected as non-fast-forward.
+git fetch "$remote"
+counts="$(git rev-list --count --left-right '@{upstream}...HEAD')"
+read -r behind ahead <<<"$counts"
+if [[ "$behind" -ne 0 || "$ahead" -ne 0 ]]; then
+  die "branch '${branch}' is ${ahead} commit(s) ahead of and ${behind} commit(s) behind its upstream; synchronize first."
 fi
+
+echo "[2/6] Updating flake.lock..."
+nix --experimental-features 'nix-command flakes' flake update
+
+status="$(git status --porcelain)"
+case "$status" in
+"")
+  echo "flake.lock is already up to date; nothing to commit or push."
+  echo "[6/6] Switching to the current configuration..."
+  rebuild switch
+  exit 0
+  ;;
+" M flake.lock") ;;
+*)
+  echo "$status" >&2
+  die "the update changed more than flake.lock; see above."
+  ;;
+esac
+
+echo "[3/6] Verifying the new flake.lock..."
+unverified="flake.lock is left modified and nothing was committed. Discard it with 'git restore flake.lock'."
+echo "Evaluating all configurations..."
+nix --experimental-features 'nix-command flakes' flake check --no-build --all-systems ||
+  die "evaluation failed; ${unverified}"
+echo "Building this machine's system..."
+rebuild build ||
+  die "build failed; ${unverified}"
+
+echo "[4/6] Committing flake.lock..."
+git commit --message "$COMMIT_MESSAGE" -- flake.lock ||
+  die "commit failed; nothing was pushed and the system was not switched."
+
+echo "[5/6] Pushing to ${remote}..."
+git push "$remote" "HEAD:${remote_ref}" ||
+  die "push failed; the flake.lock commit exists only locally and the system was not switched."
+
+echo "[6/6] Switching to the new configuration..."
+rebuild switch
