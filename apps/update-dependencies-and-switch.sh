@@ -52,7 +52,10 @@ fi
 
 echo "[3/5] Committing lockfile..."
 git commit -m "chore: update flake.lock with new dependency revisions" -- flake.lock || {
-  echo "No commit created (maybe no changes); continuing."
+  # flake.lock is staged at this point, so a failure is a real error (hook,
+  # signing, identity), never "nothing to commit".
+  echo "Commit failed; aborting before push and rebuild." >&2
+  exit 1
 }
 
 echo "[4/5] Pushing lockfile to remote..."
