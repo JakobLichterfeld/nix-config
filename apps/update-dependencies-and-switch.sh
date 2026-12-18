@@ -4,10 +4,11 @@
 # Order of the steps:
 #   1. Check all preconditions before anything is modified.
 #   2. Update flake.lock.
-#   3. Verify the new flake.lock before it is published: evaluate every
-#      configuration of the flake and build this machine's system. Other
-#      machines are only evaluated, not built; whether they build shows at
-#      their own deploy.
+#   3. Verify the new flake.lock before it is published, because all machines
+#      share it and this machine switches to it right away: evaluate every
+#      configuration of the flake, build this machine's system and build
+#      MainServer on MainServer (dry activation: nothing is switched there).
+#      Configurations without a deploy (WslEnvDataIndexer) are only evaluated.
 #   4. Commit flake.lock.
 #   5. Push it, so the running system is always in git.
 #   6. Switch.
@@ -88,6 +89,12 @@ nix --experimental-features 'nix-command flakes' flake check --no-build --all-sy
 echo "Building this machine's system..."
 rebuild build ||
   die "build failed; ${unverified}"
+# --dry-activate builds on MainServer like a real deploy, but neither sets the
+# system profile nor activates anything. The following real deploy reuses the
+# build result.
+echo "Building MainServer on MainServer (dry activation, nothing is switched)..."
+nix --experimental-features 'nix-command flakes' run .#deployMainServer -- --dry-activate ||
+  die "MainServer build failed; ${unverified}"
 
 echo "[4/6] Committing flake.lock..."
 git commit --message "$COMMIT_MESSAGE" -- flake.lock ||
