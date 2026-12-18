@@ -159,10 +159,6 @@ Managed by `nix-darwin` and `home-manager`. Impure packages and applications are
 
 Enable Rosetta to build x86 binaries with Apple Silicon: `softwareupdate --install-rosetta --agree-to-license`
 
-Update dependencies and install: `nix --experimental-features 'nix-command flakes' run .#updateDependenciesAndSwitch`
-
-or
-
 build: `nix --experimental-features 'nix-command flakes' build .#darwinConfigurations."MainDev".system`
 
 install: `nix run nix-darwin -- switch --flake .#MainDev`
@@ -170,6 +166,34 @@ install: `nix run nix-darwin -- switch --flake .#MainDev`
 apply changes: `sudo darwin-rebuild switch --flake .#MainDev`
 
 </p></details>
+
+## All machines: update dependencies and roll out
+
+All machines share one `flake.lock`, so updating it and rolling it out covers every machine. Both apps are run from the development machine and require a clean working tree that is identical to its upstream branch.
+
+### Update dependencies
+
+Updates `flake.lock` and publishes it as a single commit. Nothing is switched.
+
+```bash
+nix run .#updateDependencies
+```
+
+Before the commit, the new `flake.lock` is verified, because all machines share it:
+
+- every configuration of the flake is evaluated
+- the `MainDev` system is built
+- the `MainServer` system is built on `MainServer`, without activating it
+
+If one of these fails, nothing is committed.
+
+### Roll out
+
+Switches `MainDev` first and deploys `MainServer` last, so a broken configuration shows on the least critical machine before it reaches production. Also usable without a dependency update, e.g. after a configuration change.
+
+```bash
+nix run .#switchAndDeploy
+```
 
 ## Contributing
 

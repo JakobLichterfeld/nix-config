@@ -273,23 +273,44 @@
           };
         in
         {
-          # Update dependencies and switch
-          # Update dependencies in flake.lock, commits it, pushes it to the remote repository, and then switches to the new configuration.
-          #  run with: `nix run .#updateDependenciesAndSwitch`
-          updateDependenciesAndSwitch =
+          # Update dependencies
+          # Updates flake.lock, verifies that every machine still evaluates and that this machine and
+          # MainServer still build, then commits and pushes it. Switches nothing.
+          # Run with: `nix run .#updateDependencies`
+          updateDependencies =
             let
               app = pkgs.writeShellApplication {
-                name = "update-dependencies-and-switch";
+                name = "update-dependencies";
                 text = ''
-                  export SUDO_WRAPPER="${sudo-keep-alive-wrapper}/bin/sudo-keep-alive-wrapper"
-                  ${builtins.readFile ./apps/update-dependencies-and-switch.sh}
+                  ${builtins.readFile ./apps/lib.sh}
+                  ${builtins.readFile ./apps/update-dependencies.sh}
                 '';
               };
             in
             {
               type = "app";
-              program = "${app}/bin/update-dependencies-and-switch";
-              meta.description = "Update dependencies in flake.lock, commits it, pushes it to the remote repository, and then switches to the new configuration.";
+              program = "${app}/bin/update-dependencies";
+              meta.description = "Update flake.lock, verify it for all machines, commit it and push it. Switches nothing.";
+            };
+
+          # Switch and deploy
+          # Rolls out the published configuration: switches this machine, then deploys MainServer.
+          # Run with: `nix run .#switchAndDeploy`
+          switchAndDeploy =
+            let
+              app = pkgs.writeShellApplication {
+                name = "switch-and-deploy";
+                text = ''
+                  export SUDO_WRAPPER="${sudo-keep-alive-wrapper}/bin/sudo-keep-alive-wrapper"
+                  ${builtins.readFile ./apps/lib.sh}
+                  ${builtins.readFile ./apps/switch-and-deploy.sh}
+                '';
+              };
+            in
+            {
+              type = "app";
+              program = "${app}/bin/switch-and-deploy";
+              meta.description = "Switch this machine to the published configuration, then deploy MainServer.";
             };
 
           # Pull and switch
