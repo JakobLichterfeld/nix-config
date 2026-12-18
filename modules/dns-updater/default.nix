@@ -69,6 +69,11 @@ in
         ++ lib.optional config.services.tailscale.enable "tailscaled.service"
         ++ lib.optional config.services.tailscale.enable "tailscaled-autoconnect.service";
       wants = [ "network-online.target" ];
+      # Give up after 5 failed attempts (~1 min with RestartSec = 10), so a
+      # permanent error (e.g. rejected token) leaves the unit failed instead
+      # of retrying forever. The timer starts a fresh round on its next run.
+      startLimitBurst = 5;
+      startLimitIntervalSec = 600;
       serviceConfig = {
         Type = "oneshot";
         Restart = "on-failure";
@@ -120,7 +125,9 @@ in
           IPV6_PARAM="&myipv6=$IPV6_ADDRESS"
         fi
 
-        ${pkgs.curl}/bin/curl -sS "$UPDATE_URL/?hostname=$DOMAIN''${IPV4_PARAM}''${IPV6_PARAM}" \
+        # --fail-with-body: exit non-zero on HTTP errors, but keep the
+        # provider's error message in the journal.
+        ${pkgs.curl}/bin/curl -sS --fail-with-body "$UPDATE_URL/?hostname=$DOMAIN''${IPV4_PARAM}''${IPV6_PARAM}" \
           --header "Authorization: Token $DDNS_TOKEN"
       '';
     };
