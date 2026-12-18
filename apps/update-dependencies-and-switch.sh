@@ -42,8 +42,8 @@ fi
 branch="$(git rev-parse --abbrev-ref HEAD)"
 upstream="$(git rev-parse --abbrev-ref --symbolic-full-name '@{u}' 2>/dev/null || true)"
 if [ -n "$upstream" ]; then
-  outgoing="$(git rev-list --count "${upstream}..${branch}" 2>/dev/null || true)"
-  if [ -n "$outgoing" ] && [ "$outgoing" -ne 0 ]; then
+  outgoing="$(git rev-list --count "${upstream}..${branch}")"
+  if [ "$outgoing" -ne 0 ]; then
     echo "Refusing to push because there are local commits to be pushed (would push more than the flake.lock commit)." >&2
     echo "Run 'git log ${upstream}..${branch}' to inspect." >&2
     exit 1
