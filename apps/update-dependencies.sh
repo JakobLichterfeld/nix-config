@@ -57,10 +57,10 @@ rebuild build ||
   die "build failed; ${unverified}"
 # --dry-activate builds on MainServer like a real deploy, but neither sets the
 # system profile nor activates anything. The real deploy reuses the build
-# result. --skip-checks leaves out deploy-rs' own `nix flake check`, which
-# would repeat the evaluation above for this system only.
+# result. deploy-rs' own `nix flake check` stays on although it repeats the
+# evaluation above: on a Linux machine it also builds the deploy-rs checks.
 substep "Building MainServer on MainServer (dry activation, nothing is switched)..."
-"${NIX[@]}" run .#deployMainServer -- --dry-activate --skip-checks ||
+"${NIX[@]}" run .#deployMainServer -- --dry-activate ||
   die "MainServer build failed; ${unverified}"
 
 step "[4/5] Committing flake.lock..."
