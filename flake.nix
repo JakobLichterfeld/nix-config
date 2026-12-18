@@ -322,6 +322,7 @@
                 name = "pull-and-switch";
                 text = ''
                   export SUDO_WRAPPER="${sudo-keep-alive-wrapper}/bin/sudo-keep-alive-wrapper"
+                  ${builtins.readFile ./apps/lib.sh}
                   ${builtins.readFile ./apps/pull-and-switch.sh}
                 '';
               };

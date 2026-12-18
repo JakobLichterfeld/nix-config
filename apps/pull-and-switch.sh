@@ -1,19 +1,17 @@
-#!/usr/bin/env bash
-set -e
+# shellcheck shell=bash
+# Pull the published configuration into this checkout and switch this machine
+# to it. Deploys nothing to other machines.
+#
+# Not a standalone script: needs the functions of lib.sh, see there.
 
-SUDO_CMD="${SUDO_WRAPPER:-sudo}"
-
-echo "[1/2] Pulling latest config from Git and rebase if needed..."
-if [[ "$(uname)" != "Darwin" ]]; then
-  cd /etc/nixos
-fi
+step "[1/2] Pulling latest config from Git and rebase if needed..."
+enter_repo_root
 # Use --rebase to maintain a clean, linear history, especially for config updates on target machines.
-git pull --rebase
+git pull --rebase ||
+  die "pull failed; this machine was not switched."
 
-if [[ "$(uname)" == "Darwin" ]]; then
-  echo "[2/2] Rebuilding and switching macOS system..."
-  $SUDO_CMD darwin-rebuild switch --flake .#
-else
-  echo "[2/2] Rebuilding and switching Linux system..."
-  nixos-rebuild switch --flake .#
-fi
+step "[2/2] Rebuilding and switching this machine..."
+rebuild switch ||
+  die "switching this machine failed; the pulled configuration is checked out but not active."
+
+ok "This machine is switched to the pulled configuration."
