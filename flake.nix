@@ -118,7 +118,6 @@
             nixpkgs.overlays = [
               (final: prev: {
                 memmon = prev.callPackage ./pkgs/memmon { };
-                codegraph = prev.callPackage ./pkgs/codegraph { };
               })
             ];
           }
@@ -392,6 +391,12 @@
             };
         }
       );
+
+      # git-crypt check
+      # Only for aarch64-darwin: it compares two lists, with the same result on every system.
+      checks.aarch64-darwin.git-crypt-deny-rules =
+        nixpkgs.legacyPackages.aarch64-darwin.callPackage ./checks/git-crypt-deny-rules.nix
+          { };
 
       # deploy-rs checks
       # Only for x86_64-linux: the deploy-activate check depends on the activation path of the

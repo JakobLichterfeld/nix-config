@@ -9,3 +9,5 @@ result
 
 # Codegraph
 .codegraph/
+# written by dots/codegraph/git-crypt-exclude-wrapper.sh
+codegraph.json

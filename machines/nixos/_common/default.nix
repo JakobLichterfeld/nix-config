@@ -102,6 +102,7 @@
     bfg-repo-cleaner
     nix-diff # compare two derivations recursively; used to verify refactors are behavior-neutral before switching
     nvd # package-level diff between system generations (nvd diff /run/current-system ./result)
+    trash-cli # `trash` moves a file to the Trash instead of deleting it for good
   ];
 
   # Refuse to encrypt secrets to keys a quantum computer could break, the repository is public
