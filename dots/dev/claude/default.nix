@@ -9,9 +9,9 @@ let
   cfg = config.programs.claude-code;
 
   # PreToolUse hook that checks the tool calls of Claude Code against the policy described in the
-  # header of ./hooks/policy/policy.sh. A system the flake has no apps for is an evaluation error here:
-  # without their names the hook would silently stop denying them.
-  policyHook = pkgs.callPackage ./hooks/policy {
+  # header of ../agent-hooks/policy/policy.sh. A system the flake has no apps for is an evaluation
+  # error here: without their names the hook would silently stop denying them.
+  policyHook = pkgs.callPackage ../agent-hooks/policy {
     flakeApps = inputs.self.apps.${pkgs.stdenv.hostPlatform.system};
   };
 
@@ -105,8 +105,8 @@ in
                 # to go through this repository and a switch.
                 command = lib.getExe policyHook;
                 # Claude Code lets a call pass when its hook fails. The hook blocks on its own when
-                # the policy fails (./hooks/fail-closed-wrapper.sh); onFailure covers the hook itself: one that
-                # cannot be started, gets killed, or runs into the timeout below.
+                # the policy fails (../agent-hooks/fail-closed-wrapper.sh); onFailure covers the hook
+                # itself: one that cannot be started, gets killed, or runs into the timeout below.
                 onFailure = "block";
                 # Longer than the hook gives its policy, so that the hook reports the reason itself
                 timeout = policyHook.seconds + 10;
@@ -154,7 +154,7 @@ in
           soft_deny = [
             "$defaults"
             # Written out like the built-in rules. The read-only subcommands are those that the
-            # policy hook lets pass (./hooks/policy/policy.sh) and that ./context.md names.
+            # policy hook lets pass (../agent-hooks/policy/policy.sh) and that ./context.md names.
             "Git Mutation: Any git command other than the read-only subcommands status, log, diff, show, blame, rev-parse, ls-files and grep is not routine: the user makes every change to a repository themselves."
             # The harmless lanes are those that the header of the policy hook names
             "Fastlane Release: Any fastlane command other than lanes that only test, scan or take screenshots is not routine: it can commit, tag, push, upload to a store or submit for review, and the user does that themselves."

@@ -1,10 +1,10 @@
 # shellcheck shell=bash
-# Policy of the PreToolUse hook for Claude Code. This file is not run
+# Policy of the PreToolUse hook for Claude Code and Codex. This file is not run
 # directly: the hook that Nix builds runs it with fixed tools, the names of
 # the flake apps and a time limit. Its tests are in ./tests. Matcher: the
 # shell tools Bash|Monitor|mcp__terminal__run_in_terminal and the file tools
-# Read|Edit|Write|NotebookEdit|Grep. Guards against ACCIDENTAL direct
-# invocations.
+# Read|Edit|Write|NotebookEdit|Grep, in Codex only Bash. Guards against
+# ACCIDENTAL direct invocations.
 # File tools: a path that .gitattributes hands to git-crypt is denied, and so
 # is one in a repository for which git gives no answer.
 # Shell commands: fail-closed on RECOGNIZED, unobfuscated tokens — five layers:

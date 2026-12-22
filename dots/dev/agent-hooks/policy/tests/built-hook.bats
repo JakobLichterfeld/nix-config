@@ -2,7 +2,7 @@
 # What the build adds to the policy: its shell, its tools, the names of the apps, the wrapper.
 #
 # The build (../../default.nix) passes in:
-#   HOOK           the built hook, as Claude Code calls it
+#   HOOK           the built hook, as an agent calls it
 #   FLAKE_APPS     see ./flake-apps.bats
 
 bats_require_minimum_version 1.5.0

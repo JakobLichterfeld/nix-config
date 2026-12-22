@@ -135,12 +135,8 @@
           # Users
           inputs.home-manager-darwin-unstable.darwinModules.home-manager
           ./modules/home-manager.nix
-          {
-            home-manager.users.jakob.imports = [
-              ./users/jakob/home.nix
-              ./dots/dev
-            ];
-          }
+          { home-manager.users.jakob.imports = [ ./users/jakob/home.nix ]; }
+          ./dots/dev
         ];
       };
 

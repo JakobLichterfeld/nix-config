@@ -8,7 +8,7 @@
   bats,
   shellcheck,
 }:
-# Builds a PreToolUse hook of Claude Code that can only deny. The result is one program that runs
+# Builds a PreToolUse hook of a coding agent that can only deny. The result is one program that runs
 # the script of the hook inside ./fail-closed-wrapper.sh, with a fixed shell and fixed tools.
 #
 # The build runs the tests of the wrapper and those of the hook, so a hook that fails one of them
@@ -22,7 +22,7 @@
   variables ? { },
   # Environment variables that only its tests read
   testVariables ? { },
-  # Time limit of the script. Claude Code has to wait longer than that, so that the wrapper can
+  # Time limit of the script. The agent has to wait longer than that, so that the wrapper can
   # still report the reason.
   seconds,
 }:
@@ -59,7 +59,7 @@ let
     ];
 in
 stdenvNoCC.mkDerivation {
-  name = "claude-code-hook-${name}";
+  name = "agent-hook-${name}";
 
   dontUnpack = true;
 

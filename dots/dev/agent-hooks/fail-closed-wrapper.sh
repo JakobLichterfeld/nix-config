@@ -1,10 +1,10 @@
 # shellcheck shell=bash
-# Wrapper around a PreToolUse hook of Claude Code that can only deny. Such a
+# Wrapper around a PreToolUse hook of a coding agent that can only deny. Such a
 # hook has two answers: silence, which lets the call pass, and a denial. The
 # wrapper hands on these two and blocks the call on everything else: a hook
-# that crashes, takes too long, or prints anything but a denial. Claude Code
+# that crashes, takes too long, or prints anything but a denial. The agent
 # itself takes plain text with exit code 0 for a success, so the call would
-# pass, whatever onFailure says.
+# pass, whatever the onFailure of Claude Code says.
 #
 # Usage: fail-closed-wrapper.sh <seconds> <script of the hook>
 #
@@ -15,8 +15,8 @@ set -euo pipefail
 seconds="$1"
 hook="$2"
 
-# With exit code 2 Claude Code blocks the call and shows the agent what is on
-# stderr as the reason.
+# Exit code 2 blocks the call, and the agent is shown what is on stderr as the
+# reason.
 block() {
   printf 'Blocked by hook: %s %s\nThe call is denied instead of passing unchecked.\n' \
     "${hook##*/}" "$1" >&2
