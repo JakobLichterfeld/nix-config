@@ -17,7 +17,7 @@ let
 
   autoModeEnvironment = import ./auto-mode/environment.nix;
 
-  gitCrypt = import ../../lib/git-crypt.nix { inherit lib; };
+  gitCrypt = import ../../../lib/git-crypt.nix { inherit lib; };
 in
 {
   # Only what Nix declares is in effect: a file that Home-Manager manages below the configuration
@@ -168,7 +168,7 @@ in
       {
         assertion = lib.versionAtLeast cfg.package.version "2.1.295";
         message = ''
-          dots/claude: Claude Code ${cfg.package.version} does not know the onFailure field of a hook
+          dots/dev/claude: Claude Code ${cfg.package.version} does not know the onFailure field of a hook
           (2.1.295 or later), so a call would pass unchecked when the policy hook fails.
         '';
       }

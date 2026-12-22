@@ -21,7 +21,7 @@ let
   toAlternation = lib.concatMapStringsSep "|" lib.escapeRegex;
 in
 assert lib.assertMsg (flakeApps != { }) ''
-  dots/claude/hooks/policy: the flake has no apps for this system, so the policy could not deny them.
+  dots/dev/claude/hooks/policy: the flake has no apps for this system, so the policy could not deny them.
 '';
 callPackage ../. { } {
   name = "policy";

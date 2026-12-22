@@ -2,7 +2,7 @@
   # Development
   { name = "visual-studio-code"; } # Code Editor
   { name = "antigravity"; } # Google AI Coding Agent IDE
-  { name = "codex"; } # OpenAI's coding agent
+  # { name = "codex"; } # OpenAI's coding agent, installed via Home-Manager instead
   # { name = "claude-code"; } # installed via Home-Manager instead
   { name = "grok-build-app"; } # formerly Cursor
   { name = "cursor-cli"; }
