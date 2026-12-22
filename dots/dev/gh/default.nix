@@ -34,4 +34,8 @@ in
       telemetry = "disabled";
     };
   };
+
+  # The sandbox blocks the service of macOS that verifies certificates, so gh cannot connect inside
+  # it. Which commands of gh may run is up to the policy hook.
+  programs.claude-code.settings.sandbox.excludedCommands = [ "gh:*" ];
 }
