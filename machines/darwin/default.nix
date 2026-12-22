@@ -25,6 +25,10 @@ in
     # Apple Silicon Only: Also install Homebrew under the default Intel prefix for Rosetta 2
     enableRosetta = true;
 
+    # It sets up the first brew in the PATH, which can be the Intel one: homebrew.enableZshIntegration
+    # below takes the one of homebrew.prefix instead
+    enableZshIntegration = false;
+
     # Automatically migrate existing Homebrew installations
     autoMigrate = true;
 
@@ -57,6 +61,7 @@ in
       extraEnv.HOMEBREW_SUDO_CHECKED = "1"; # internal Homebrew switch: skip the sudo check that discards the sudo login once in every brew process
     };
     prefix = "/opt/homebrew";
+    enableZshIntegration = true;
 
     taps = builtins.attrNames config.nix-homebrew.taps; # Align homebrew taps config with nix-homebrew
     masApps = masApps;
