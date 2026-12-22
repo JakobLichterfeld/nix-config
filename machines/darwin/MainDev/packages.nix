@@ -15,7 +15,6 @@ with pkgs;
   zizmor # Static analysis for GitHub Actions security issues
   nixfmt # Nix code formatter
   html-tidy
-  beamPackages.elixir_1_20
   chromedriver
   cocoapods # or use, gem install cocoapods
   # fastlane # do not use, use with gem bundler

@@ -7,6 +7,7 @@
     ./codegraph
     ./codex
     ./direnv
+    ./elixir
     ./gh
     ./opencode
   ];
