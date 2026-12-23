@@ -1098,8 +1098,9 @@ in
         restartTriggers = cfg.secretRestartTriggers;
       };
 
-      # If Grafana is enabled, configure it to use Prometheus and Loki as a data source and add dashboards
-      services.grafana = lib.mkIf config.services.grafana.enable {
+      # Grafana with Prometheus and Loki as data sources and with their dashboards
+      services.grafana = {
+        enable = true;
         settings = {
           security.secret_key = lib.mkForce "$__file{${cfg.grafana.secretKeyFile}}";
           # Admin password is read from a file so it survives a Grafana state reset
