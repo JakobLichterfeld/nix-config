@@ -25,6 +25,7 @@ in
             DATABASE_PASS=<password>
             RELEASE_COOKIE='<secret>'
             DATABASE_TIMEOUT=<timeout>
+            MQTT_PASSWORD=<password, same as in mqtt.passwordFile>
             TZ=<time zone>
       '';
       type = lib.types.path;
@@ -74,6 +75,43 @@ in
     mqtt.listenPort = lib.mkOption {
       type = lib.types.int;
       default = 1883;
+    };
+    mqtt.user = lib.mkOption {
+      description = "MQTT user TeslaMate publishes with.";
+      type = lib.types.str;
+      default = "teslamate";
+    };
+    mqtt.passwordFile = lib.mkOption {
+      description = ''
+        File with the password of the MQTT user TeslaMate publishes with. Expected content:
+
+            <password, generate with `openssl rand -hex 32`>
+      '';
+      type = lib.types.path;
+      example = "/run/secrets/teslamate-mqtt-password";
+    };
+    mqtt.readerUser = lib.mkOption {
+      description = "MQTT user for clients that only read the data of TeslaMate.";
+      type = lib.types.str;
+      default = "teslamate-reader";
+    };
+    mqtt.readerPasswordFile = lib.mkOption {
+      description = ''
+        File with the password of the MQTT user for clients that only read. Expected content:
+
+            <password, generate with `openssl rand -hex 32`>
+      '';
+      type = lib.types.path;
+      example = "/run/secrets/teslamate-mqtt-reader-password";
+    };
+    mqtt.exporterEnvironmentFile = lib.mkOption {
+      description = ''
+        File with secret environment variables of the Prometheus MQTT exporter. Expected content:
+
+            MQTT_PASSWORD=<password, same as in mqtt.readerPasswordFile>
+      '';
+      type = lib.types.path;
+      example = "/run/secrets/teslamate-mqtt-exporter-env";
     };
     blackbox.targets = homelabLib.mkBlackboxTargetsOption {
       defaultTargets = [
@@ -202,6 +240,8 @@ in
       '';
     };
 
+    systemd.services.teslamate.environment.MQTT_USERNAME = cfg.mqtt.user;
+
     # TeslaMate loads the environment file at start, Grafana its secret key.
     systemd.services.teslamate.restartTriggers = cfg.secretRestartTriggers;
     systemd.services.grafana = lib.mkIf config.services.grafana.enable {
@@ -217,29 +257,48 @@ in
       enable = true;
       listeners = [
         {
-          # TODO: use authentication
-          acl = [ "pattern readwrite #" ];
-          omitPasswordAuth = true;
-          settings.allow_anonymous = true;
+          settings.allow_anonymous = false;
+          users = {
+            ${cfg.mqtt.user} = {
+              passwordFile = cfg.mqtt.passwordFile;
+              acl = [ "write teslamate/#" ];
+            };
+            ${cfg.mqtt.readerUser} = {
+              passwordFile = cfg.mqtt.readerPasswordFile;
+              acl = [ "read teslamate/#" ];
+            };
+          };
         }
       ];
     };
+    services.prometheus.exporters.mqtt = {
+      mqttUsername = cfg.mqtt.readerUser;
+      environmentFile = cfg.mqtt.exporterEnvironmentFile;
+    };
+    systemd.services.prometheus-mqtt-exporter =
+      lib.mkIf config.services.prometheus.exporters.mqtt.enable
+        {
+          restartTriggers = cfg.secretRestartTriggers;
+        };
 
     # Direct access from the LAN without the reverse proxy
     networking.firewall.interfaces.${config.networking.defaultGateway.interface}.allowedTCPPorts = [
       cfg.listenPort
     ];
 
-    # The broker has no authentication, so only open it for containers, e.g. teslamate-abrp.
+    # Passwords are sent unencrypted, so only open the broker for containers, e.g. teslamate-abrp.
     networking.firewall.interfaces.${config.virtualisation.podman.defaultNetwork.settings.network_interface}.allowedTCPPorts = [
       cfg.mqtt.listenPort
     ];
-    systemd.services.mosquitto.serviceConfig = {
-      IPAddressDeny = "any";
-      IPAddressAllow = [
-        "localhost"
-        (lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).subnet
-      ];
+    systemd.services.mosquitto = {
+      restartTriggers = cfg.secretRestartTriggers;
+      serviceConfig = {
+        IPAddressDeny = "any";
+        IPAddressAllow = [
+          "localhost"
+          (lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).subnet
+        ];
+      };
     };
 
     # TeslaMate

@@ -140,6 +140,21 @@ in
     # cd secrets && EDITOR=nano agenix -e teslamateEnvTelegramBot.age -i ~/.config/age/jakob_pq.age
   };
 
+  age.secrets.teslamateMqttExporterEnv = {
+    file = secretsBasePath + /teslamateMqttExporterEnv.age; # content: see homelab.services.teslamate.mqtt.exporterEnvironmentFile
+    # cd secrets && EDITOR=nano agenix -e teslamateMqttExporterEnv.age -i ~/.config/age/jakob_pq.age
+  };
+
+  age.secrets.teslamateMqttPassword = {
+    file = secretsBasePath + /teslamateMqttPassword.age; # content: see homelab.services.teslamate.mqtt.passwordFile
+    # cd secrets && EDITOR=nano agenix -e teslamateMqttPassword.age -i ~/.config/age/jakob_pq.age
+  };
+
+  age.secrets.teslamateMqttReaderPassword = {
+    file = secretsBasePath + /teslamateMqttReaderPassword.age; # content: see homelab.services.teslamate.mqtt.readerPasswordFile
+    # cd secrets && EDITOR=nano agenix -e teslamateMqttReaderPassword.age -i ~/.config/age/jakob_pq.age
+  };
+
   age.secrets.umamiAppSecretFile = {
     file = secretsBasePath + /umamiAppSecretFile.age; # content: see homelab.services.umami.appSecretFile
     # cd secrets && EDITOR=nano agenix -e umamiAppSecretFile.age -i ~/.config/age/jakob_pq.age

@@ -21,6 +21,7 @@ in
 
             TELEGRAM_BOT_API_KEY=<api-key>
             TELEGRAM_BOT_CHAT_ID=<chat-id>
+            MQTT_BROKER_PASSWORD=<password, same as in homelab.services.teslamate.mqtt.readerPasswordFile>
       '';
       example = "/run/secrets/teslamate-telegram-bot-env";
     };
@@ -48,7 +49,7 @@ in
       mqtt = {
         host = config.services.teslamate.mqtt.host;
         port = config.services.teslamate.mqtt.port;
-        # user = "";
+        user = config.homelab.services.teslamate.mqtt.readerUser;
         # namespace = ""; # optional, only needed when you specified MQTT_NAMESPACE on your TeslaMate installation
       };
       autoStart = true;

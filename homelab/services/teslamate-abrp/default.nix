@@ -30,6 +30,7 @@ in
             USER_TOKEN=<token>
             CAR_NUMBER=<number>
             CAR_MODEL=<model>
+            MQTT_PASSWORD=<password, same as in homelab.services.teslamate.mqtt.readerPasswordFile>
       '';
       type = lib.types.path;
       example = "/run/secrets/teslamate-abrp-env";
@@ -68,6 +69,7 @@ in
             environment = {
               MQTT_SERVER = "host.containers.internal";
               MQTT_PORT = "${toString config.homelab.services.teslamate.mqtt.listenPort}";
+              MQTT_USERNAME = config.homelab.services.teslamate.mqtt.readerUser;
             };
             extraOptions =
               lib.optional (!config.virtualisation.podman.defaultNetwork.settings.dns_enabled)

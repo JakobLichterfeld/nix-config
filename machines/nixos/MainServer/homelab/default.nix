@@ -415,8 +415,14 @@ in
       teslamate = {
         enable = true;
         secretEnvironmentFile = config.age.secrets.teslamateEnv.path;
+        mqtt.passwordFile = config.age.secrets.teslamateMqttPassword.path;
+        mqtt.readerPasswordFile = config.age.secrets.teslamateMqttReaderPassword.path;
+        mqtt.exporterEnvironmentFile = config.age.secrets.teslamateMqttExporterEnv.path;
         secretRestartTriggers = [
           config.age.secrets.teslamateEnv.file
+          config.age.secrets.teslamateMqttPassword.file
+          config.age.secrets.teslamateMqttReaderPassword.file
+          config.age.secrets.teslamateMqttExporterEnv.file
           config.age.secrets.grafanaSecretKeyFile.file
         ];
       };

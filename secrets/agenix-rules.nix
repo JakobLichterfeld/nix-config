@@ -127,6 +127,18 @@ in
     jakob
     MainServer
   ];
+  "teslamateMqttExporterEnv.age".publicKeys = [
+    jakob
+    MainServer
+  ];
+  "teslamateMqttPassword.age".publicKeys = [
+    jakob
+    MainServer
+  ];
+  "teslamateMqttReaderPassword.age".publicKeys = [
+    jakob
+    MainServer
+  ];
   "umamiAppSecretFile.age".publicKeys = [
     jakob
     MainServer
