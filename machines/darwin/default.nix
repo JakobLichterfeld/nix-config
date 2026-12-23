@@ -94,11 +94,6 @@ in
       "nix-command"
       "flakes"
     ];
-
-    settings.trusted-users = [
-      "root"
-      "@admin"
-    ];
   };
 
   # allow packages with unfree licenses
