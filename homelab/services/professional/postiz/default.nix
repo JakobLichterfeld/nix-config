@@ -17,7 +17,6 @@ let
   # nix run --inputs-from . nixpkgs#nix-prefetch-docker -- --image-name ghcr.io/gitroomhq/postiz-app --image-tag VERSION --os linux --arch amd64
   postiz-image-digest = "sha256:60ea50479116d319b1feda4a74398492c251a5cae0cc1b9a1889ca64aa017397";
   postiz-image-hash = "sha256-dP7RVfKeQx0y0ktIXuAdRZ2TCdL4T/7tzR+CAWp66Eg=";
-  podmanBridgeIp = "10.88.0.1"; # gateway of podman's default network, reachable from containers
 in
 {
   options.homelab.services.${service} = {
@@ -489,9 +488,8 @@ in
                   "--gidmap=0:${toString cfg.gid}:1"
                   "--gidmap=1:100000:65535"
                 ]
-                ++ lib.optional (
-                  !config.virtualisation.podman.defaultNetwork.settings.dns_enabled
-                ) "--add-host=host.containers.internal:${podmanBridgeIp}";
+                ++ lib.optional (!config.virtualisation.podman.defaultNetwork.settings.dns_enabled)
+                  "--add-host=host.containers.internal:${(lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).gateway}";
             };
           };
         };

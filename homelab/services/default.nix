@@ -82,6 +82,12 @@ in
       extraPackages = [ pkgs.zfs ];
       defaultNetwork.settings = {
         network_interface = "podman0";
+        subnets = [
+          {
+            gateway = "10.88.0.1";
+            subnet = "10.88.0.0/16";
+          }
+        ];
         dns_enabled = lib.mkForce (!config.homelab.services.blocky.enable); # only enable podman's internal DNS if blocky is not enabled
       };
     };

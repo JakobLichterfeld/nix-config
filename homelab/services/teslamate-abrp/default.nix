@@ -69,9 +69,9 @@ in
               MQTT_SERVER = "host.containers.internal";
               MQTT_PORT = "${toString config.homelab.services.teslamate.mqtt.listenPort}";
             };
-            extraOptions = lib.optional (
-              !config.virtualisation.podman.defaultNetwork.settings.dns_enabled
-            ) "--add-host=host.containers.internal:10.88.0.1";
+            extraOptions =
+              lib.optional (!config.virtualisation.podman.defaultNetwork.settings.dns_enabled)
+                "--add-host=host.containers.internal:${(lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).gateway}";
           };
         };
       };
