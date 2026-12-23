@@ -36,6 +36,13 @@
   # Restart automatically if the computer freezes
   power.restartAfterFreeze = true;
 
+  # To turn the firewall off again, set enable to false: without the option, macOS keeps the last state
+  networking.applicationFirewall = {
+    enable = true;
+    allowSignedApp = false; # otherwise every downloaded app with a valid signature accepts connections without asking
+    enableStealthMode = true; # do not answer pings and connection attempts to closed ports
+  };
+
   system = {
     configurationRevision = self.rev or self.dirtyRev or null; # set git commit hash for darwin-version
 
