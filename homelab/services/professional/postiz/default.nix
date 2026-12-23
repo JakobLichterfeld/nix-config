@@ -11,12 +11,12 @@ let
   cfg = config.homelab.services.${service};
   homelab = config.homelab;
   postiz-image = "ghcr.io/gitroomhq/postiz-app";
-  postiz-version = "v2.28.0";
+  postiz-version = "v2.31.0";
   # Digest and hash of the image, both change with the version. To get them, run this
   # in the repository with VERSION replaced and copy imageDigest and hash from its output:
   # nix run --inputs-from . nixpkgs#nix-prefetch-docker -- --image-name ghcr.io/gitroomhq/postiz-app --image-tag VERSION --os linux --arch amd64
-  postiz-image-digest = "sha256:91057fd2ef0c4f0eadbcbe0a3c0aa10a7c7ee95536a61c6b1437257dfc4d7004";
-  postiz-image-hash = "sha256-cFG/wUIoUDgukQ09RKuOGtlnKdbb+w30R2sZy7ZoMqI=";
+  postiz-image-digest = "sha256:60ea50479116d319b1feda4a74398492c251a5cae0cc1b9a1889ca64aa017397";
+  postiz-image-hash = "sha256-dP7RVfKeQx0y0ktIXuAdRZ2TCdL4T/7tzR+CAWp66Eg=";
   podmanBridgeIp = "10.88.0.1"; # gateway of podman's default network, reachable from containers
 in
 {
