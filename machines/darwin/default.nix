@@ -22,11 +22,7 @@ in
     # Install Homebrew under the default prefix
     enable = true;
 
-    # Apple Silicon Only: Also install Homebrew under the default Intel prefix for Rosetta 2
-    enableRosetta = true;
-
-    # It sets up the first brew in the PATH, which can be the Intel one: homebrew.enableZshIntegration
-    # below takes the one of homebrew.prefix instead
+    # homebrew.enableZshIntegration below already sets up the shell, with the brew of homebrew.prefix
     enableZshIntegration = false;
 
     # Automatically migrate existing Homebrew installations
