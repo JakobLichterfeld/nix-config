@@ -3,6 +3,7 @@
   imports = [ ./codex/policy-hook.nix ];
 
   home-manager.users.jakob.imports = [
+    ./antigravity
     ./claude
     ./codegraph
     ./codex

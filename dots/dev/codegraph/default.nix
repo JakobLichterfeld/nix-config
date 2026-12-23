@@ -41,6 +41,7 @@ in
     type = "local";
     command = [ mcpServer.command ] ++ mcpServer.args;
   };
+  programs.antigravity-cli.mcpServers.codegraph = mcpServer;
 
   # The context option of both programs takes no file that is built, so the text is linked here
   home.file.".codex/AGENTS.md" = lib.mkIf config.programs.codex.enable {
