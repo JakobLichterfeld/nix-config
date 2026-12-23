@@ -45,6 +45,11 @@ with pkgs;
   ansible
   ansible-lint
 
+  # Network
+  # Not the Homebrew cask: it always installs ChmodBPF, a root daemon that lets every program of the
+  # user capture network traffic. Without it, capture with `sudo tcpdump -w` and open the file.
+  wireshark # Network protocol analyzer
+
   # Writing
   texliveFull
   pandoc
