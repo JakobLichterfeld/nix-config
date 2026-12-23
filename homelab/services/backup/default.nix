@@ -294,7 +294,7 @@ in
             // {
               LoadCredential =
                 [ "RESTIC_PASSWORD_FILE:${exporterConfig.passwordFile}" ]
-                ++ lib.optional (exporterConfig.repositoryFile != null) [
+                ++ lib.optionals (exporterConfig.repositoryFile != null) [
                   "RESTIC_REPOSITORY:${exporterConfig.repositoryFile}"
                 ];
             };
