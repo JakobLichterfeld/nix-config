@@ -61,6 +61,12 @@ in
         description = "MQTT port.";
       };
 
+      user = lib.mkOption {
+        type = lib.types.str;
+        default = "owntracks-recorder";
+        description = "MQTT user the recorder subscribes with. Its password is OTR_PASS in secretEnvironmentFile.";
+      };
+
       topic = lib.mkOption {
         type = lib.types.str;
         default = "owntracks/#";
@@ -72,6 +78,7 @@ in
         File with secret environment variables. Expected content:
 
             OTR_GEOKEY=<geokey>
+            OTR_PASS=<optional, password of mqtt.user, only needed with mqtt.enable>
       '';
       type = with lib.types; nullOr path;
       default = null;
@@ -207,6 +214,10 @@ in
           assertion = config.services.mosquitto.enable;
           message = "${service} cannot be enabled with MQTT integration when mosquitto is not enabled.";
         }
+        {
+          assertion = cfg.secretEnvironmentFile != null;
+          message = "${service} cannot be enabled with MQTT integration without secretEnvironmentFile, which holds the password of mqtt.user.";
+        }
       ];
 
       environment.systemPackages = [
@@ -279,9 +290,7 @@ in
           (lib.mkIf cfg.mqtt.enable {
             OTR_HOST = cfg.mqtt.host;
             OTR_PORT = toString cfg.mqtt.port;
-            # OTR_USER =;
-            # OTR_PASS = ;
-
+            OTR_USER = cfg.mqtt.user; # OTR_PASS comes from secretEnvironmentFile
           })
         ];
       };
