@@ -64,7 +64,7 @@
     };
 
     teslamate = {
-      url = "github:teslamate-org/teslamate?rev=accf75e5c9353f7a851e6cd1951e3abc841208c7"; # v4.6.0
+      url = "github:teslamate-org/teslamate?rev=4599ea5964823a666610678c094e539cb3826ef2"; # v4.6.0 with mqtt.user option (https://github.com/teslamate-org/teslamate/pull/6130) merged
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

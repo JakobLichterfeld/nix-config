@@ -212,6 +212,7 @@ in
         enable = true;
         host = "127.0.0.1";
         port = cfg.mqtt.listenPort;
+        user = cfg.mqtt.user;
       };
     };
 
@@ -239,8 +240,6 @@ in
         psql -d ${cfg.postgres.database} -c 'CREATE EXTENSION IF NOT EXISTS pg_stat_statements'
       '';
     };
-
-    systemd.services.teslamate.environment.MQTT_USERNAME = cfg.mqtt.user;
 
     # TeslaMate loads the environment file at start, Grafana its secret key.
     systemd.services.teslamate.restartTriggers = cfg.secretRestartTriggers;
