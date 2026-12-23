@@ -202,7 +202,7 @@ in
       };
     in
     lib.mkIf cfg.enable {
-      assertions = lib.optional cfg.mqtt.enable [
+      assertions = lib.optionals cfg.mqtt.enable [
         {
           assertion = config.services.mosquitto.enable;
           message = "${service} cannot be enabled with MQTT integration when mosquitto is not enabled.";
@@ -233,10 +233,10 @@ in
           [
             "network-online.target"
           ]
-          ++ lib.optional cfg.mqtt.enable [
+          ++ lib.optionals cfg.mqtt.enable [
             "mosquitto.service"
           ];
-        requires = lib.optional cfg.mqtt.enable [
+        requires = lib.optionals cfg.mqtt.enable [
           "mosquitto.service"
         ];
         wants = [ "network-online.target" ];
