@@ -82,10 +82,6 @@
   { name = "yattee"; } # Privacy-friendly YouTube frontend
 
   # Remote Desktop
-  {
-    name = "teamviewer";
-    greedy = true; # Homebrew cannot detect that the installed version is outdated; without greedy it never upgrades this cask
-  }
   { name = "rustdesk"; }
 
   # Mobile devices
