@@ -238,7 +238,7 @@ in
               refreshInterval = if isS3 then 43200 else 600; # 12h for S3 to reduce the number of S3 API transaction, 10min for others
             in
             {
-              LISTEN_ADDRESS = "0.0.0.0";
+              LISTEN_ADDRESS = "127.0.0.1";
               LISTEN_PORT = toString exporterConfig.port;
               REFRESH_INTERVAL = toString refreshInterval;
               RESTIC_CACHE_DIR = "$CACHE_DIRECTORY";
@@ -447,6 +447,7 @@ in
       services.restic = {
         server = lib.attrsets.optionalAttrs cfg.local.enable {
           enable = true;
+          listenAddress = "127.0.0.1:${toString cfg.local.listenPort}"; # no authentication, so only local processes may reach it
           dataDir = cfg.local.targetDir;
           extraFlags = [
             "--no-auth"

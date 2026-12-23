@@ -164,7 +164,7 @@ in
 
       grafana = {
         enable = true;
-        listenAddress = "0.0.0.0"; # listen on all addresses
+        listenAddress = "127.0.0.1";
         port = cfgGrafana.listenPort;
         urlPath = "/";
         secretKeyFile = cfgGrafana.secretKeyFile;
@@ -225,7 +225,15 @@ in
       ];
     };
 
-    networking.firewall.allowedTCPPorts = [ cfg.mqtt.listenPort ];
+    # Direct access from the LAN without the reverse proxy
+    networking.firewall.interfaces.${config.networking.defaultGateway.interface}.allowedTCPPorts = [
+      cfg.listenPort
+    ];
+
+    # The broker has no authentication, so only open it for containers, e.g. teslamate-abrp.
+    networking.firewall.interfaces.${config.virtualisation.podman.defaultNetwork.settings.network_interface}.allowedTCPPorts = [
+      cfg.mqtt.listenPort
+    ];
 
     # TeslaMate
     services.caddy.virtualHosts."${cfg.url}" = {

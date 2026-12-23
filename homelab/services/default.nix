@@ -81,6 +81,7 @@ in
       };
       extraPackages = [ pkgs.zfs ];
       defaultNetwork.settings = {
+        network_interface = "podman0";
         dns_enabled = lib.mkForce (!config.homelab.services.blocky.enable); # only enable podman's internal DNS if blocky is not enabled
       };
     };
@@ -98,7 +99,7 @@ in
       }
     ) config.virtualisation.oci-containers.containers;
 
-    networking.firewall.interfaces."podman+".allowedUDPPorts =
+    networking.firewall.interfaces.${config.virtualisation.podman.defaultNetwork.settings.network_interface}.allowedUDPPorts =
       lib.lists.optionals config.virtualisation.podman.enable
         [ 53 ];
   };

@@ -393,7 +393,9 @@ in
 
       # Only containers may reach the Temporal frontend; the LAN-facing
       # interfaces stay closed.
-      networking.firewall.interfaces."podman+".allowedTCPPorts = [ temporalPort ];
+      networking.firewall.interfaces.${config.virtualisation.podman.defaultNetwork.settings.network_interface}.allowedTCPPorts = [
+        temporalPort
+      ];
 
       environment.systemPackages = [
         pkgs.temporal-cli # for manual inspection of the Postiz workflows

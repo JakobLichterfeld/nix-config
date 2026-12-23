@@ -66,7 +66,7 @@ in
       enable = true;
       settings = {
         base-url = "https://${cfg.url}";
-        listen-http = ":${toString cfg.listenPort}";
+        listen-http = "127.0.0.1:${toString cfg.listenPort}";
         behind-proxy = true;
       };
     };

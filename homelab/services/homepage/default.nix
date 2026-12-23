@@ -122,7 +122,15 @@ in
     };
   };
   config = lib.mkIf cfg.enable {
-    services.glances.enable = true;
+    services.glances = {
+      enable = true;
+      extraArgs = [
+        "--webserver"
+        "--bind"
+        "127.0.0.1"
+      ];
+    };
+    systemd.services.${service}.environment.HOSTNAME = "127.0.0.1"; # listen address of the Next.js server
     services.${service} = {
       enable = true;
       allowedHosts = "127.0.0.1,::1,localhost,${homelab.baseDomain}";

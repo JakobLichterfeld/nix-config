@@ -346,6 +346,7 @@ in
         in
         {
           enable = true;
+          listenAddress = "127.0.0.1";
           port = cfg.listenPort;
           webExternalUrl = "https://${cfg.url}";
           scrapeConfigs =
@@ -466,7 +467,9 @@ in
           alertmanager = {
             enable = true;
             webExternalUrl = "https://${cfgAlertmanager.url}";
+            listenAddress = "127.0.0.1";
             port = cfgAlertmanager.listenPort;
+            extraFlags = [ "--cluster.listen-address=" ]; # single instance: no cluster port, it would listen on all interfaces
             environmentFile = cfg.telegram.credentialsFile; # includes bot_token and chat_id
             configuration = {
               route = {
@@ -564,7 +567,7 @@ in
             #Node Exporter
             node = {
               enable = true;
-              openFirewall = true;
+              listenAddress = "127.0.0.1";
               port = cfg.nodeExporter.listenPort;
               enabledCollectors = [
                 "cpu" # Collect CPU statistics
@@ -587,13 +590,13 @@ in
 
             mqtt = {
               enable = config.services.mosquitto.enable;
-              listenAddress = "0.0.0.0";
+              listenAddress = "127.0.0.1";
               port = cfg.mqttExporter.listenPort;
             };
 
             postgres = {
               enable = config.services.postgresql.enable;
-              listenAddress = "0.0.0.0";
+              listenAddress = "127.0.0.1";
               port = cfg.postgresqlExporter.listenPort;
               telemetryPath = "/metrics";
               dataSourceName = "user=${postgresqlExporterUser} dbname=postgres host=/run/postgresql port=${toString config.services.postgresql.settings.port} sslmode=disable";
@@ -601,7 +604,7 @@ in
 
             zfs = {
               enable = true;
-              listenAddress = "0.0.0.0";
+              listenAddress = "127.0.0.1";
               port = cfg.zfsExporter.listenPort;
             };
 
@@ -610,14 +613,14 @@ in
               enable = true;
               # devices = []; # Paths to the disks that will be monitored. Will autodiscover all disks if none given
               maxInterval = "30m"; # Interval that limits how often a disk can be queried.
-              listenAddress = "0.0.0.0";
+              listenAddress = "127.0.0.1";
               port = cfg.smartctlExporter.listenPort;
             };
 
             # Blackbox
             blackbox = {
               enable = true;
-              listenAddress = "0.0.0.0";
+              listenAddress = "127.0.0.1";
               port = cfg.blackboxExporter.listenPort;
               configFile = pkgs.writeText "blackbox.yml" ''
                 modules:

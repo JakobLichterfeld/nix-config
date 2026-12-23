@@ -67,6 +67,7 @@ in
       enable = true;
       package = pkgs.stirling-pdf-free;
       environment = {
+        SERVER_ADDRESS = "127.0.0.1";
         SERVER_PORT = "${toString cfg.listenPort}";
         SYSTEM_SHOWUPDATE = "false";
         SYSTEM_ENABLEANALYTICS = "false";

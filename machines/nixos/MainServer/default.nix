@@ -103,10 +103,6 @@ in
     firewall = {
       enable = true;
       allowPing = true;
-      trustedInterfaces = [
-        "enp1s0"
-        # "enp2s0"
-      ];
     };
   };
 

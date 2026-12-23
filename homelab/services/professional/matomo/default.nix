@@ -254,6 +254,7 @@ in
         package = pkgs.mariadb;
         settings = {
           mysqld = {
+            skip-networking = true; # only UNIX socket
             max_allowed_packet = "128M";
           };
         };
