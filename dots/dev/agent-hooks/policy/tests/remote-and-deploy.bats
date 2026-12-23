@@ -130,8 +130,59 @@ load ../../tests/helpers
   allows 'gh pr list | head'
 }
 
+@test "gh api: a path below repos/ passes, with the flags that only shape the output" {
+  allows 'gh api repos/o/r'
+  allows 'gh api /repos/o/r/pulls/12/comments'
+  allows 'gh api repos/{owner}/{repo}/pulls'
+  allows "gh api 'repos/o/r/issues?state=open&per_page=100'"
+  allows 'gh api "repos/o/r/issues?state=open&per_page=100"'
+  allows 'gh api --paginate --slurp repos/o/r/issues'
+  allows "gh api repos/o/r --jq '.name'"
+  allows "gh api repos/o/r --jq='.name'"
+  allows 'gh api repos/o/r --jq ".name"'
+  allows 'gh api repos/o/r -q .name'
+  allows "gh api --paginate 'repos/o/r/dependabot/alerts?state=open' --jq '.[] | [.number, (.fix.identifier // \"none\")] | @tsv'"
+  allows '/opt/homebrew/bin/gh api repos/o/r'
+  allows 'gh api repos/o/r | head'
+  allows 'gh api repos/o/r && gh api repos/o/r/issues'
+}
+
+@test "gh api: a flag that sends data or sets the method, a header or the host is denied" {
+  for flag in '-X DELETE' '-XDELETE' '--method PATCH' '--method=PATCH' \
+    '-f a=b' '-fa=b' '--raw-field a=b' '-F a=b' '-Fa=b' '--field=a=b' \
+    '--input file' '--input=file' '-H a:b' '--header a:b' '--hostname example.com'; do
+    denies "gh api $flag repos/o/r"
+    denies "gh api repos/o/r $flag"
+    denies "gh api repos/o/r --jq '.name' $flag"
+  done
+}
+
+@test "gh api: anything but one path below repos/ is denied" {
+  denies 'gh api'
+  denies 'gh api --paginate'
+  denies 'gh api user'
+  denies 'gh api graphql'
+  denies 'gh api https://api.github.com/repos/o/r'
+  denies "gh api 'https://example.com/repos/o/r'"
+}
+
+@test "gh api: what the shell expands or continues on the next line is denied" {
+  denies 'gh api repos/o/r/$path'
+  denies 'gh api "repos/o/r/$(gh pr merge 12)"'
+  denies 'gh api "repos/o/r/`gh pr merge 12`"'
+  denies 'gh api repos/o/r --jq "$(gh pr merge 12)"'
+  denies "bash -c \"gh api repos/o/r --jq '\$(gh pr merge 12)' | head\""
+  denies $'gh api repos/o/r \\\n  -X DELETE'
+  denies $'gh api repos/o/r\\\n  -X DELETE'
+}
+
+@test "gh api: a read does not cover a write next to it" {
+  denies 'gh api repos/o/r && gh pr merge 12'
+  denies 'gh api repos/o/r;gh pr merge 12'
+  denies 'gh api repos/o/r; gh api repos/o/r -X DELETE'
+}
+
 @test "gh: everything else is denied" {
-  denies 'gh api repos/o/r'
   denies 'gh api graphql -f query=x'
   denies 'gh pr merge 12'
   denies 'gh pr comment 12 -b x'

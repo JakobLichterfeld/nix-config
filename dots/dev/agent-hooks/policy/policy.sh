@@ -54,9 +54,10 @@
 #      [::1]).
 #      gh has a read-only ALLOWLIST like git: the subcommand pairs
 #      (pr|issue|release|run|repo) + (view|diff|list|checks|status) pass
-#      (needed for /review); every remaining gh token is denied, including
-#      gh api (requests and GraphQL operations cannot be classified
-#      reliably). This also guards a future gh installation.
+#      (needed for /review), and so does gh api with one path below repos/
+#      and no flags but --paginate, --slurp, --jq and -q (always a GET);
+#      every remaining gh token is denied, including gh api graphql. This
+#      also guards a future gh installation.
 #   4) fastlane: the mutating lanes and the dynamic `run` subcommand are
 #      denied — release, any release_* sub-lane, promote, android alpha,
 #      ios beta, plus `run`, which executes arbitrary fastlane actions
@@ -568,13 +569,22 @@ then
   fi
 fi
 
-# gh ALLOWLIST (mirrors the git layer): only read-only subcommand pairs
-# pass; every remaining gh token is denied. gh api stays blocked entirely
-# because requests and GraphQL operations cannot be classified reliably.
+# gh ALLOWLIST (mirrors the git layer): only read-only subcommand pairs and
+# reads with gh api pass; every remaining gh token is denied.
+# gh api sends a GET unless a flag sets the method or adds data. So it passes
+# only when nothing but one path below repos/ and flags that shape the output
+# stand before the end of the command. GraphQL is no such path: its query
+# decides whether it writes. Values with $ or a backtick do not pass, because
+# the shell may run a command inside them.
+gh_api_path="(/?repos/[[:alnum:]_./{}-]+|'/?repos/[^'\$\`]+'|\"/?repos/[^\"\$\`\\\\]+\")"
+gh_api_filter="([[:alnum:]_.]+|'[^'\$\`]+'|\"[^\"\$\`\\\\]+\")"
+gh_api_flags="([[:space:]]+(--paginate|--slurp|(--jq[[:space:]=]|-q[[:space:]])[[:space:]]*${gh_api_filter}))*"
+
 if ! gh_stripped="$(
   printf '%s\n' "$cmd" |
     sed -E \
-      "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[\"']?[[:space:]]+[\"']?(pr|issue|release|run|repo)[\"']?[[:space:]]+[\"']?(view|diff|list|checks|status)[\"']?([[:space:]]|\$|[;&|)])#\1__GHOK__\5#g"
+      -e "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[[:space:]]+api${gh_api_flags}[[:space:]]+${gh_api_path}${gh_api_flags}[[:space:]]*(\$|[;&|)])#\1__GHOK__ #g" \
+      -e "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[\"']?[[:space:]]+[\"']?(pr|issue|release|run|repo)[\"']?[[:space:]]+[\"']?(view|diff|list|checks|status)[\"']?([[:space:]]|\$|[;&|)])#\1__GHOK__\5#g"
 )"
 then
   gh_stripped="$cmd"
@@ -583,7 +593,7 @@ fi
 if printf '%s\n' "$gh_stripped" |
   grep -Eq "(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh([\"']?)([[:space:]]|\$|[;&|)\"'])"
 then
-  deny "Blocked by hook: only read-only gh is allowed (pr/issue/release/run/repo + view/diff/list/checks/status). Everything else, including gh api, is human-only — propose the exact command instead."
+  deny "Blocked by hook: only read-only gh is allowed (pr/issue/release/run/repo + view/diff/list/checks/status, and gh api with one path below repos/ and no flags but --paginate, --slurp, --jq, -q). Everything else is human-only — propose the exact command instead."
 fi
 
 # --- Layer 4: fastlane mutating lanes and the dynamic `run` subcommand ------
