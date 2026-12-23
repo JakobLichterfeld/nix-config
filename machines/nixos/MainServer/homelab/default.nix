@@ -370,12 +370,15 @@ in
         };
         grafana.secretKeyFile = config.age.secrets.grafanaSecretKeyFile.path;
         grafana.adminPasswordFile = config.age.secrets.grafanaAdminPassword.path;
-        secretRestartTriggers = [
-          config.age.secrets.telegramCredentials.file
-          config.age.secrets.watchdogPingUrlMainServer.file
-          config.age.secrets.grafanaSecretKeyFile.file
-          config.age.secrets.grafanaAdminPassword.file
-        ];
+        secretRestartTriggers =
+          [
+            config.age.secrets.telegramCredentials.file
+            config.age.secrets.watchdogPingUrlMainServer.file
+          ]
+          ++ lib.optionals config.services.grafana.enable [
+            config.age.secrets.grafanaSecretKeyFile.file
+            config.age.secrets.grafanaAdminPassword.file
+          ];
         blackbox.hostSpecificTargets =
           [
             (homelabLib.blackbox.mkHttpTargetCritical "networking-router"
