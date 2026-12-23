@@ -388,6 +388,14 @@ in
           "postgresql.target"
           "${service}-temporal-schema.service"
         ];
+        # Temporal has no authentication, so only accept this host and containers, whatever the interface
+        serviceConfig = {
+          IPAddressDeny = "any";
+          IPAddressAllow = [
+            "localhost"
+            (lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).subnet
+          ];
+        };
       };
 
       # Only containers may reach the Temporal frontend; the LAN-facing

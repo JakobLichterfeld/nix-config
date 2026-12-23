@@ -234,6 +234,13 @@ in
     networking.firewall.interfaces.${config.virtualisation.podman.defaultNetwork.settings.network_interface}.allowedTCPPorts = [
       cfg.mqtt.listenPort
     ];
+    systemd.services.mosquitto.serviceConfig = {
+      IPAddressDeny = "any";
+      IPAddressAllow = [
+        "localhost"
+        (lib.head config.virtualisation.podman.defaultNetwork.settings.subnets).subnet
+      ];
+    };
 
     # TeslaMate
     services.caddy.virtualHosts."${cfg.url}" = {
