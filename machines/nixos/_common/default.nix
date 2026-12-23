@@ -40,7 +40,6 @@
     enable = lib.mkDefault true;
     settings = {
       PasswordAuthentication = lib.mkDefault false;
-      LoginGraceTime = 0;
       PermitRootLogin = "no";
     };
     ports = [ machinesSensitiveVars.MainServer.sshPort ];
