@@ -406,11 +406,7 @@ in
       stirling-pdf.enable = true;
       bentopdf.enable = true;
 
-      syncthing = {
-        enable = true;
-        guiPasswordFile = config.age.secrets.syncthingGuiPassword.path;
-        secretRestartTriggers = [ config.age.secrets.syncthingGuiPassword.file ];
-      };
+      syncthing.enable = false;
 
       teslamate = {
         enable = true;

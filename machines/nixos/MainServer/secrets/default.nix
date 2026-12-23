@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   secretsBasePath = ./../../../../secrets;
 in
@@ -108,7 +108,7 @@ in
     owner = "matomo"; # matomo-archive-processing runs scheduled tasks as the matomo user and invokes msmtp/sendmail, which reads this file via passwordeval; without this it fails with "Permission denied" and the oneshot exits non-zero
   };
 
-  age.secrets.syncthingGuiPassword = {
+  age.secrets.syncthingGuiPassword = lib.mkIf config.services.syncthing.enable {
     file = secretsBasePath + /syncthingGuiPassword.age; # content: see homelab.services.syncthing.guiPasswordFile
     # cd secrets && EDITOR=nano agenix -e syncthingGuiPassword.age -i ~/.config/age/jakob_pq.age
     owner = config.services.syncthing.user;

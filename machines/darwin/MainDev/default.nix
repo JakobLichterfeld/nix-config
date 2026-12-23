@@ -15,7 +15,6 @@ in
   imports = [
     ../../../modules/darwin/default-file-handlers
     ../../../modules/darwin/spotlight-exclusions
-    ../../../modules/darwin/syncthing
     ./github-runner.nix
     ./secrets
   ];
@@ -96,11 +95,6 @@ in
       ".cpp"
       ".java"
     ] (_: "com.microsoft.VSCode");
-  };
-
-  services.syncthing-node = {
-    enable = true;
-    guiPasswordFile = config.age.secrets.syncthingGuiPasswordMainDev.path;
   };
 
   environment.systemPackages =
