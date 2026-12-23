@@ -259,7 +259,7 @@ in
           };
           services = {
             # Only the frontend binds on all interfaces: the Postiz container
-            # reaches it through the podman bridge, the firewall below keeps
+            # reaches it through the podman bridge, IPAddressAllow of the unit keeps
             # everything else out. The internal services stay on loopback.
             frontend.rpc = {
               grpcPort = temporalPort;
