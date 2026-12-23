@@ -33,9 +33,6 @@
   # Communication
   { name = "betterdiscord-installer"; }
 
-  # Remote
-  { name = "unified-remote"; } # Control PC with Phone
-
   # Entertainment Tools
   { name = "steam"; }
 
