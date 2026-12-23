@@ -39,10 +39,27 @@ in
             username = user;
             passwordFile = cfg.guiPasswordFile;
           };
+
+          # Every login and every change here replaces all options of Syncthing: one that is not named
+          # goes back to its default, also when it was set in the GUI
+          settings.options = {
+            # Reach other devices only at the address set for them, and do not become reachable from the
+            # internet through a public relay or a port opened on the router
+            globalAnnounceEnabled = false;
+            localAnnounceEnabled = false;
+            relaysEnabled = false;
+            natEnabled = false;
+
+            urAccepted = -1; # do not submit anonymous usage data
+            minHomeDiskFree = {
+              value = 20;
+              unit = "GB";
+            };
+          };
         };
 
-        # This agent sets the credentials at login. It fails when the password file does not exist yet,
-        # and launchd would not start it again before the next login
+        # This agent applies the credentials and options at login. It fails when the password file does
+        # not exist yet, and launchd would not start it again before the next login
         launchd.agents.syncthing-init.config.KeepAlive.SuccessfulExit = false;
 
         # Both agents of the module log to this folder, which the module does not create. Whether launchd

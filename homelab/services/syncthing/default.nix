@@ -116,7 +116,7 @@ in
     # Syncthing ports:
     # 8384 for remote access to GUI = cfg.listenPort is disabled
     # 22000 TCP and/or UDP for sync traffic
-    # 21027/UDP for discovery
+    # 21027/UDP for discovery is disabled, see localAnnounceEnabled below
     # source: https://docs.syncthing.net/users/firewall.html
     networking.firewall.allowedTCPPorts = [
       # cfg.listenPort # only access GUI via reverse proxy
@@ -124,7 +124,6 @@ in
     ];
     networking.firewall.allowedUDPPorts = [
       22000
-      21027
     ];
     services.syncthing = {
       enable = true;
@@ -152,6 +151,13 @@ in
           metricsWithoutAuth = true;
         };
         options = {
+          # Reach other devices only at the address set for them, and do not become reachable from the
+          # internet through a public relay or a port opened on the router
+          globalAnnounceEnabled = false;
+          localAnnounceEnabled = false;
+          relaysEnabled = false;
+          natEnabled = false;
+
           urAccepted = -1; # do not submit anonymous usage data
           autoUpgradeIntervalH = "0";
           minHomeDiskFree = "5%";
