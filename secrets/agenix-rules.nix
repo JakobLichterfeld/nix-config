@@ -107,6 +107,10 @@ in
     jakob
     MainServer
   ];
+  "syncthingGuiPasswordMainDev.age".publicKeys = [
+    jakob
+    MainDev
+  ];
   "tailscaleAuthKey.age".publicKeys = [
     jakob
     MainServer
