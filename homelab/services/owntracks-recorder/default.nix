@@ -286,8 +286,6 @@ in
         ];
       };
 
-      # TODO: Backup owntracks-recorder data, see https://github.com/owntracks/recorder?tab=readme-ov-file#the-lmdb-database
-
       services.caddy.virtualHosts."${cfg.url}" = {
         useACMEHost = homelab.baseDomain;
         extraConfig =
