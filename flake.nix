@@ -64,7 +64,7 @@
     };
 
     teslamate = {
-      url = "github:teslamate-org/teslamate?rev=f6b5eab40e58492cbb2da7ac6137ec1a22a2ca28"; # main after v4.5.0, merge of https://github.com/teslamate-org/teslamate/pull/6023 (nixpkgs 26.11) and https://github.com/teslamate-org/teslamate/pull/6044 (Grafana Plugin fix)
+      url = "github:teslamate-org/teslamate?rev=accf75e5c9353f7a851e6cd1951e3abc841208c7"; # v4.6.0
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
