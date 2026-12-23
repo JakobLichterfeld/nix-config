@@ -10,7 +10,7 @@ let
   service = "matomo";
   cfg = config.homelab.services.${service};
   homelab = config.homelab;
-  customAlertsVersion = "5.3.5";
+  customAlertsVersion = "5.3.6";
 
   # CustomAlerts is a free Marketplace plugin, NOT bundled with Matomo core.
   # Matomo's in-app Marketplace installer cannot install it here because the
@@ -28,7 +28,7 @@ let
     owner = "matomo-org";
     repo = "plugin-CustomAlerts";
     tag = customAlertsVersion;
-    hash = "sha256-bsSpCRcF3zF5UGKxBqi8dSUlq5tZ5Jh7X4y2si8k/0w=";
+    hash = "sha256-kOUQ4m5JCcW3MfvMbZdQlRkII/8IsMl4eb7rMW4E0IA=";
   };
 
   # Matomo sends mail through PHP mail() -> msmtp (see modules/email). msmtp
