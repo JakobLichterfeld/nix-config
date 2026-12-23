@@ -15,6 +15,7 @@ in
   imports = [
     ../../../modules/darwin/default-file-handlers
     ../../../modules/darwin/spotlight-exclusions
+    ../../../modules/darwin/syncthing
     ./github-runner.nix
     ./secrets
   ];
@@ -96,6 +97,8 @@ in
       ".java"
     ] (_: "com.microsoft.VSCode");
   };
+
+  services.syncthing-node.enable = false;
 
   environment.systemPackages =
     with inputs.nixpkgs-unstable.legacyPackages."${pkgs.stdenv.hostPlatform.system}";

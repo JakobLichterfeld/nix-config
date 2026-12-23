@@ -1,4 +1,4 @@
-{ config, ... }:
+{ config, lib, ... }:
 let
   secretsBasePath = ./../../../../secrets;
 in
@@ -9,7 +9,7 @@ in
     # cd secrets && EDITOR=nano agenix -e githubRunnerPat.age -i ~/.config/age/jakob_pq.age
   };
 
-  age.secrets.syncthingGuiPasswordMainDev = {
+  age.secrets.syncthingGuiPasswordMainDev = lib.mkIf config.services.syncthing-node.enable {
     file = secretsBasePath + /syncthingGuiPasswordMainDev.age; # content: see services.syncthing-node.guiPasswordFile
     # cd secrets && EDITOR=nano agenix -e syncthingGuiPasswordMainDev.age -i ~/.config/age/jakob_pq.age
     owner = config.system.primaryUser; # the launch agent that sets the password runs as this user
