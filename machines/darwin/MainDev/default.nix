@@ -108,9 +108,4 @@ in
       # system keeps garbage collection from forcing a rebuild from source on the next deploy.
       inputs.deploy-rs.packages."${pkgs.stdenv.hostPlatform.system}".deploy-rs
     ];
-
-  # PATH for the fvm global Flutter SDK (fvm: ./packages.nix)
-  environment.systemPath = [
-    "$HOME/fvm/default/bin"
-  ];
 }

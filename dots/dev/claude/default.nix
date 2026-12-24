@@ -135,8 +135,14 @@ in
             "nix build:*"
             "nix flake:*"
           ];
-          # nix talks to its daemon through this socket: without it every nix command fails
-          network.allowUnixSockets = [ "/nix/var/nix/daemon-socket/socket" ];
+          network = {
+            # nix talks to its daemon through this socket: without it every nix command fails
+            allowUnixSockets = [ "/nix/var/nix/daemon-socket/socket" ];
+            # Tests open local ports and connect to a local database. The price: every command in the
+            # sandbox reaches every service on this machine, and a server that it starts may listen
+            # on the network too.
+            allowLocalBinding = true;
+          };
           filesystem.allowWrite = [
             # The Trash, where `trash` moves a file: the policy hook denies rm
             (if pkgs.stdenv.hostPlatform.isDarwin then "~/.Trash" else "~/.local/share/Trash")

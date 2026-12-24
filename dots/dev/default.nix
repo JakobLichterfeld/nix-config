@@ -9,6 +9,7 @@
     ./codex
     ./direnv
     ./elixir
+    ./flutter
     ./gh
     ./opencode
   ];
