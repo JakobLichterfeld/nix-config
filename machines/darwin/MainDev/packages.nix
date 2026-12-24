@@ -16,7 +16,6 @@ with pkgs;
   nixfmt # Nix code formatter
   html-tidy
   chromedriver
-  cocoapods # or use, gem install cocoapods
   # fastlane # do not use, use with gem bundler
   openssl
   ruby

@@ -1,13 +1,23 @@
-{ config, pkgs, ... }:
+{
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 let
   # Where fvm keeps the SDKs
   sdks = "${config.home.homeDirectory}/fvm";
 in
 {
   home = {
-    packages = [
-      pkgs.fvm # Flutter Version Management: A simple CLI to manage Flutter SDK versions.
-    ];
+    packages =
+      [
+        pkgs.fvm # Flutter Version Management: A simple CLI to manage Flutter SDK versions.
+      ]
+      # For the iOS and macOS builds, which only a Mac can do
+      ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
+        pkgs.cocoapods # or use, gem install cocoapods
+      ];
     sessionVariables.FVM_CACHE_PATH = sdks;
     # The SDK that `fvm global` selects
     sessionPath = [ "${sdks}/default/bin" ];
