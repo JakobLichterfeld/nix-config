@@ -25,7 +25,6 @@
   { name = "rsyncui"; }
 
   # Security
-  { name = "avast-security"; }
   { name = "bitwarden"; } # Password manager
 
   # System Tools
