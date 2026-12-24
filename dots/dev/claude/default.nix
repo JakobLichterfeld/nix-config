@@ -128,7 +128,8 @@ in
           allowUnsandboxedCommands = false;
           # Evaluating a flake reads every file of it, the denied ones included, so these
           # subcommands cannot run in the sandbox. The price: nix itself can read a denied file.
-          # Only a command that is nothing but one of them is excluded, not one behind `cd … &&`.
+          # They run outside of it next to nothing but `cd` and other excluded commands: a pipe, a
+          # redirect to a file or any other program keeps the whole command in the sandbox.
           # `nix run` and `nix shell` stay inside: they would run any program outside of it.
           excludedCommands = [
             "nix eval:*"
