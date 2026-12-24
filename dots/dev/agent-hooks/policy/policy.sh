@@ -53,11 +53,13 @@
 #      are denied unless every URL targets loopback (localhost, 127.0.0.1,
 #      [::1]).
 #      gh has a read-only ALLOWLIST like git: the subcommand pairs
-#      (pr|issue|release|run|repo) + (view|diff|list|checks|status) pass
+#      (pr|issue|label|release|run|repo) + (view|diff|list|checks|status) pass
 #      (needed for /review), and so does gh api with one path below repos/
 #      and no flags but --paginate, --slurp, --jq and -q (always a GET);
 #      every remaining gh token is denied, including gh api graphql. This
-#      also guards a future gh installation.
+#      also guards a future gh installation. An allowed call passes only
+#      where it works, outside the sandbox of Claude Code: next to nothing
+#      but cd and other calls of gh, without a pipe or redirect.
 #   4) fastlane: the mutating lanes and the dynamic `run` subcommand are
 #      denied — release, any release_* sub-lane, promote, android alpha,
 #      ios beta, plus `run`, which executes arbitrary fastlane actions
@@ -584,7 +586,7 @@ if ! gh_stripped="$(
   printf '%s\n' "$cmd" |
     sed -E \
       -e "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[[:space:]]+api${gh_api_flags}[[:space:]]+${gh_api_path}${gh_api_flags}[[:space:]]*(\$|[;&|)])#\1__GHOK__ #g" \
-      -e "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[\"']?[[:space:]]+[\"']?(pr|issue|release|run|repo)[\"']?[[:space:]]+[\"']?(view|diff|list|checks|status)[\"']?([[:space:]]|\$|[;&|)])#\1__GHOK__\5#g"
+      -e "s#(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh[\"']?[[:space:]]+[\"']?(pr|issue|label|release|run|repo)[\"']?[[:space:]]+[\"']?(view|diff|list|checks|status)[\"']?([[:space:]]|\$|[;&|)])#\1__GHOK__\5#g"
 )"
 then
   gh_stripped="$cmd"
@@ -593,7 +595,31 @@ fi
 if printf '%s\n' "$gh_stripped" |
   grep -Eq "(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh([\"']?)([[:space:]]|\$|[;&|)\"'])"
 then
-  deny "Blocked by hook: only read-only gh is allowed (pr/issue/release/run/repo + view/diff/list/checks/status, and gh api with one path below repos/ and no flags but --paginate, --slurp, --jq, -q). Everything else is human-only — propose the exact command instead."
+  deny "Blocked by hook: only read-only gh is allowed (pr/issue/label/release/run/repo + view/diff/list/checks/status, and gh api with one path below repos/ and no flags but --paginate, --slurp, --jq, -q). Everything else is human-only — propose the exact command instead."
+fi
+
+# The gh calls left are allowed, but inside the sandbox of Claude Code gh
+# cannot reach GitHub, and only a plain call runs outside of it. Any other
+# form would fail with a misleading error, so it is denied with the reason.
+# One simple command per line, without quoted text: a mention is no call.
+if ! gh_lines="$(
+  printf '%s\n' "$cmd" |
+    sed -Ez \
+      -e "s#\\\\\n# #g" \
+      -e "s#'[^']*'|\"[^\"\$\`]*\"##g" \
+      -e "s#2>&1##g" \
+      -e "s#&&|\|\||;#\n#g"
+)"
+then
+  gh_lines="$cmd"
+fi
+
+if printf '%s\n' "$gh_lines" |
+  grep -Eq "(^|[^[:alnum:]_.-])([^[:space:]]*/)?gh([[:space:]]|\$)" &&
+  printf '%s\n' "$gh_lines" |
+  grep -Evq "^[[:space:]]*(\$|#|(cd|gh)([[:space:]][^&|<>()\`]*)?\$)"
+then
+  deny "Blocked by hook: this gh command would run inside the sandbox, where gh cannot reach GitHub. Call gh plainly: no pipe, no redirect (except 2>&1), no variable or path in front of its name, no other program in the same command except cd. Filter with --jq, and save or process the output in a second step."
 fi
 
 # --- Layer 4: fastlane mutating lanes and the dynamic `run` subcommand ------

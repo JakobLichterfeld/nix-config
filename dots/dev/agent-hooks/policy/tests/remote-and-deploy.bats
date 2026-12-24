@@ -121,13 +121,51 @@ load ../../tests/helpers
 }
 
 @test "gh: every read-only pair of subcommands passes" {
-  for object in pr issue release run repo; do
+  for object in pr issue label release run repo; do
     for action in view diff list checks status; do
       allows "gh $object $action"
     done
   done
-  allows '/opt/homebrew/bin/gh pr view 12 --json title'
-  allows 'gh pr list | head'
+}
+
+# Claude Code runs only plain calls of gh outside its sandbox, and inside it gh cannot reach GitHub
+@test "gh: passes next to nothing but cd and other calls of gh" {
+  allows 'gh pr list 2>&1'
+  allows 'cd repo && gh pr list'
+  allows 'gh pr list && gh issue list'
+  allows 'gh pr list || gh issue list'
+  allows 'gh pr list; gh issue list'
+  allows $'gh pr list\ngh issue list'
+  allows $'# open pull requests\ngh pr list'
+  allows $'gh pr list \\\n  --limit 1'
+  allows "gh pr list --json number --jq '.[] | .number'"
+  allows $'gh pr list --json number --jq \'.[]\n  | .number\''
+}
+
+@test "gh: denied with a pipe, a redirect, another program or anything in front of its name" {
+  denies 'gh pr list | head'
+  denies 'gh pr list > prs.json'
+  denies 'gh pr list 2>/dev/null'
+  denies 'gh pr list; echo done'
+  denies 'echo start && gh pr list'
+  denies 'GH_PAGER=cat gh pr list'
+  denies '/opt/homebrew/bin/gh pr view 12 --json title'
+  denies 'echo "$(gh pr list)"'
+  denies 'for number in 1 2; do gh pr view $number; done'
+}
+
+@test "gh: a quoted mention passes next to other programs" {
+  allows "grep -rn 'gh pr list' docs | head"
+}
+
+@test "gh label: listing passes, every change is denied" {
+  allows 'gh label list'
+  allows 'gh label list --repo o/r --limit 500 --json name,description'
+  denies 'gh label create bug'
+  denies 'gh label edit bug --name defect'
+  denies 'gh label delete bug --yes'
+  denies 'gh label clone o/r'
+  denies 'gh label list && gh label delete bug --yes'
 }
 
 @test "gh api: a path below repos/ passes, with the flags that only shape the output" {
@@ -142,9 +180,12 @@ load ../../tests/helpers
   allows 'gh api repos/o/r --jq ".name"'
   allows 'gh api repos/o/r -q .name'
   allows "gh api --paginate 'repos/o/r/dependabot/alerts?state=open' --jq '.[] | [.number, (.fix.identifier // \"none\")] | @tsv'"
-  allows '/opt/homebrew/bin/gh api repos/o/r'
-  allows 'gh api repos/o/r | head'
   allows 'gh api repos/o/r && gh api repos/o/r/issues'
+}
+
+@test "gh api: denied with a pipe or a path in front of its name, like every call of gh" {
+  denies '/opt/homebrew/bin/gh api repos/o/r'
+  denies 'gh api repos/o/r | head'
 }
 
 @test "gh api: a flag that sends data or sets the method, a header or the host is denied" {
