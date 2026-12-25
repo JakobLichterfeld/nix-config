@@ -18,7 +18,12 @@ in
       ++ lib.optionals pkgs.stdenv.hostPlatform.isDarwin [
         pkgs.cocoapods # or use, gem install cocoapods
       ];
-    sessionVariables.FVM_CACHE_PATH = sdks;
+    sessionVariables = {
+      FVM_CACHE_PATH = sdks;
+      # Do not send usage data to Google: the first is for Dart, the second for Flutter
+      DASH__SUPPRESS_ANALYTICS = "true";
+      FLUTTER_SUPPRESS_ANALYTICS = "true";
+    };
     # The SDK that `fvm global` selects
     sessionPath = [ "${sdks}/default/bin" ];
   };
@@ -29,8 +34,7 @@ in
     "${sdks}/versions/*/bin/cache/engine.realm"
     "${sdks}/versions/*/bin/cache/engine.stamp*"
     "${sdks}/versions/*/bin/cache/lockfile"
-    # What the tool notes about itself: it crashes when it cannot write its telemetry
+    # What the tool notes about itself
     "~/.config/flutter/tool_state"
-    "~/.dart-tool"
   ];
 }
