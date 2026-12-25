@@ -115,6 +115,10 @@ in
     jakob
     MainServer
   ];
+  "tailscalePolicyCheckEnv.age".publicKeys = [
+    jakob
+    MainServer
+  ];
   "telegramCredentials.age".publicKeys = [
     jakob
     MainServer

@@ -194,6 +194,7 @@
               ./modules/mover
               ./modules/nvme-thermal-management
               ./modules/tailscale
+              ./modules/tailscale-policy
 
               agenix.nixosModules.default
 

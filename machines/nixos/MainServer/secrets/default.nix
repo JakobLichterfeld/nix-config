@@ -120,6 +120,11 @@ in
     # cd secrets && EDITOR=nano agenix -e tailscaleAuthKey.age -i ~/.config/age/jakob_pq.age
   };
 
+  age.secrets.tailscalePolicyCheckEnv = lib.mkIf config.services.tailscale-policy-check.enable {
+    file = secretsBasePath + /tailscalePolicyCheckEnv.age; # content: see services.tailscale-policy-check.credentialsFile
+    # cd secrets && EDITOR=nano agenix -e tailscalePolicyCheckEnv.age -i ~/.config/age/jakob_pq.age
+  };
+
   age.secrets.telegramCredentials = lib.mkIf config.services.prometheus.alertmanager.enable {
     file = secretsBasePath + /telegramCredentials.age; # content: see homelab.services.prometheus.telegram.credentialsFile
     # cd secrets && EDITOR=nano agenix -e telegramCredentials.age -i ~/.config/age/jakob_pq.age

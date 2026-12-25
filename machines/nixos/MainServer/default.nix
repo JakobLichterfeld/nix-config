@@ -201,6 +201,12 @@ in
     authKeyFile = config.age.secrets.tailscaleAuthKey.path;
   };
 
+  services.tailscale-policy-check = {
+    enable = true;
+    dnsServerAddress = machinesSensitiveVars.MainServer.ipAddressTailscale;
+    credentialsFile = config.age.secrets.tailscalePolicyCheckEnv.path;
+  };
+
   email = {
     enable = true;
     fromAddress = machinesSensitiveVars.Mail.fromAddress;
