@@ -156,7 +156,11 @@ in
 
       castsponsorskip.enable = true;
 
-      changedetection-io.enable = true;
+      changedetection-io = {
+        enable = true;
+        secretEnvironmentFile = config.age.secrets.changedetectionEnv.path;
+        secretRestartTriggers = [ config.age.secrets.changedetectionEnv.file ];
+      };
 
       falco.enable = true;
 

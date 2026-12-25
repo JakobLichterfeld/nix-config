@@ -3,6 +3,11 @@ let
   secretsBasePath = ./../../../../secrets;
 in
 {
+  age.secrets.changedetectionEnv = lib.mkIf config.homelab.services.changedetection-io.enable {
+    file = secretsBasePath + /changedetectionEnv.age; # content: see homelab.services.changedetection-io.secretEnvironmentFile
+    # cd secrets && EDITOR=nano agenix -e changedetectionEnv.age -i ~/.config/age/jakob_pq.age
+  };
+
   age.secrets.ddnsToken = lib.mkIf config.services.dns-updater.enable {
     file = secretsBasePath + /ddnsToken.age; # content: see services.dns-updater.ddnsTokenFile
     # cd secrets && EDITOR=nano agenix -e ddnsToken.age -i ~/.config/age/jakob_pq.age

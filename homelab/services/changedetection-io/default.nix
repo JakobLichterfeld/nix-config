@@ -39,6 +39,20 @@ in
       description = "A free port on which webDriverSupport or playwrightSupport listen on localhost.";
       default = 4444;
     };
+    secretEnvironmentFile = lib.mkOption {
+      description = ''
+        File with secret environment variables. Expected content:
+
+            SALTED_PASS=<salted hash of the login password>
+
+        This command, run in the repository, asks for the password without showing it and prints the line above:
+
+            nix shell --inputs-from . nixpkgs#openssl -c bash -c 'read -rsp "Password: " p; echo; s=$(openssl rand -hex 16); echo "SALTED_PASS=$( (printf %s $s; openssl kdf -binary -keylen 32 -kdfopt digest:SHA256 -kdfopt iter:100000 -kdfopt salt:$s -kdfopt "pass:$p" PBKDF2) | openssl base64 -A)"'
+      '';
+      type = lib.types.path;
+      example = "/run/secrets/changedetection-io-env";
+    };
+    secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     homepage.name = lib.mkOption {
       type = lib.types.str;
       default = "Changedetection.io";
@@ -74,7 +88,7 @@ in
       behindProxy = true;
       chromePort = cfg.chromePort; # A free port on which webDriverSupport or playwrightSupport listen on localhost.
       datastorePath = cfg.stateDir;
-      # environmentFile = null; # Path to a file containing environment variables, for example for SALTED_PASS
+      environmentFile = cfg.secretEnvironmentFile;
       playwrightSupport = true; # Enable Playwright support for web scraping.
       # webDriverSupport = true; # Enable WebDriver support for web scraping.
     };
@@ -101,6 +115,14 @@ in
           environment.MAX_CONCURRENT_CHROME_PROCESSES = "10";
         };
       };
+    };
+
+    systemd.services.changedetection-io = {
+      restartTriggers = cfg.secretRestartTriggers;
+      # Without SALTED_PASS changedetection.io starts without a login, so refuse to start instead.
+      preStart = ''
+        : "''${SALTED_PASS:?is not set in ${cfg.secretEnvironmentFile}}"
+      '';
     };
 
     # Playwright can currently leak memory. See https://github.com/dgtlmoon/changedetection.io/wiki/Playwright-content-fetcher#playwright-memory-leak
