@@ -255,14 +255,6 @@ in
           }
           {
             category = "External Services";
-            name = "Zerotier";
-            description = "Secure networks between devices";
-            icon = "si-zerotier";
-            href = "https://my.zerotier.com";
-            siteMonitor = "https://my.zerotier.com";
-          }
-          {
-            category = "External Services";
             name = "HealthChecks";
             description = "Cron Job Monitorings";
             icon = "https://healthchecks.io/static/img/logo.svg";
@@ -386,12 +378,6 @@ in
           ++ lib.optional config.services.tailscale.enable (
             homelabLib.blackbox.mkIcmpTargetCritical "tailscale_self"
               machinesSensitiveVars.MainServer.ipAddressTailscale
-              "self"
-          )
-
-          ++ lib.optional config.services.zerotierone.enable (
-            homelabLib.blackbox.mkIcmpTargetCritical "zerotier_self"
-              machinesSensitiveVars.MainServer.ipAddressZerotier
               "self"
           );
       };
