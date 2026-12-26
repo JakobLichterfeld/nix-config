@@ -31,7 +31,6 @@
       </plist>
     '';
   };
-  ids.gids.nixbld = 30000; # TODO: remove this once the issue is resolved
 
   # Restart automatically if the computer freezes
   power.restartAfterFreeze = true;
