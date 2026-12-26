@@ -3,6 +3,8 @@
   lib,
   homelabLib,
   machinesSensitiveVars,
+  pkgs,
+  pkgsUnstable,
   ...
 }:
 let
@@ -133,6 +135,11 @@ in
     systemd.services.${service}.environment.HOSTNAME = "127.0.0.1"; # listen address of the Next.js server
     services.${service} = {
       enable = true;
+      # From unstable, as homepage supports the API of Glances 5 only since 2.10.0
+      package =
+        lib.warnIf (lib.versionAtLeast pkgs.homepage-dashboard.version "2.10.0")
+          "nixpkgs now has homepage-dashboard ${pkgs.homepage-dashboard.version}: use it instead of the one from pkgsUnstable, see homelab/services/homepage/default.nix"
+          pkgsUnstable.homepage-dashboard;
       allowedHosts = "127.0.0.1,::1,localhost,${homelab.baseDomain}";
 
       customCSS = ''
@@ -329,6 +336,8 @@ in
             Glances =
               let
                 port = toString config.services.glances.port;
+                # Each major version of Glances serves only its own API version
+                apiVersion = lib.toInt (lib.versions.major config.services.glances.package.version);
               in
               [
                 {
@@ -338,7 +347,7 @@ in
                       url = "http://localhost:${port}";
                       metric = "info";
                       chart = false;
-                      version = 4;
+                      version = apiVersion;
                     };
                   };
                 }
@@ -349,7 +358,7 @@ in
                       url = "http://localhost:${port}";
                       metric = "sensor:Package id 0";
                       chart = false;
-                      version = 4;
+                      version = apiVersion;
                     };
                   };
                 }
@@ -360,7 +369,7 @@ in
                       url = "http://localhost:${port}";
                       metric = "process";
                       chart = false;
-                      version = 4;
+                      version = apiVersion;
                     };
                   };
                 }
@@ -371,7 +380,7 @@ in
                       url = "http://localhost:${port}";
                       metric = "network:enp1s0";
                       chart = false;
-                      version = 4;
+                      version = apiVersion;
                     };
                   };
                 }
@@ -382,7 +391,7 @@ in
                 #       url = "http://localhost:${port}";
                 #       metric = "network:enp2s0";
                 #       chart = false;
-                #       version = 4;
+                #       version = apiVersion;
                 #     };
                 #   };
                 # }
