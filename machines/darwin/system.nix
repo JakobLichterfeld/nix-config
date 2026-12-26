@@ -95,32 +95,47 @@
           }
         ];
       in
-      ''
-        # Show the ~/Library folder
-        chflags nohidden "${home}/Library"
+      lib.mkMerge [
+        ''
+          # Show the ~/Library folder
+          chflags nohidden "${home}/Library"
 
-        # Enable snap-to-grid and set the size of icons on the desktop and in other icon views
-        for view in DesktopViewSettings FK_StandardViewSettings StandardViewSettings; do
-          for setting in "arrangeBy grid" "iconSize 64"; do
-            launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
-              /usr/libexec/PlistBuddy -c "Set :$view:IconViewSettings:$setting" "${finderPlist}" || true
+          # Enable snap-to-grid and set the size of icons on the desktop and in other icon views
+          for view in DesktopViewSettings FK_StandardViewSettings StandardViewSettings; do
+            for setting in "arrangeBy grid" "iconSize 64"; do
+              launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
+                /usr/libexec/PlistBuddy -c "Set :$view:IconViewSettings:$setting" "${finderPlist}" || true
+            done
           done
-        done
 
-        # Swap Control and Command on the Logitech G915 TKL (Windows layout: the Ctrl key acts as
-        # Command, the Win key as Control). macOS stores the mapping per device as
-        # com.apple.keyboard.modifiermapping.<vendor ID>-<product ID>-0 and applies it whenever the
-        # device connects, so it survives reboots. Vendor ID 1133 (0x046D) is Logitech; the keyboard
-        # has one product ID per connection:
-        #   50501 (0xC545): Logitech USB receiver (LIGHTSPEED)
-        #   45919 (0xB35F): the keyboard's second connection, most likely Bluetooth
-        # List the stored entries with: defaults -currentHost read -g | grep modifiermapping
-        for productId in 45919 50501; do
-          launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
-            defaults -currentHost write -g "com.apple.keyboard.modifiermapping.1133-$productId-0" \
-            ${lib.escapeShellArg swapControlAndCommand}
-        done
-      '';
+          # Swap Control and Command on the Logitech G915 TKL (Windows layout: the Ctrl key acts as
+          # Command, the Win key as Control). macOS stores the mapping per device as
+          # com.apple.keyboard.modifiermapping.<vendor ID>-<product ID>-0 and applies it whenever the
+          # device connects, so it survives reboots. Vendor ID 1133 (0x046D) is Logitech; the keyboard
+          # has one product ID per connection:
+          #   50501 (0xC545): Logitech USB receiver (LIGHTSPEED)
+          #   45919 (0xB35F): the keyboard's second connection, most likely Bluetooth
+          # List the stored entries with: defaults -currentHost read -g | grep modifiermapping
+          for productId in 45919 50501; do
+            launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- \
+              defaults -currentHost write -g "com.apple.keyboard.modifiermapping.1133-$productId-0" \
+              ${lib.escapeShellArg swapControlAndCommand}
+          done
+        ''
+
+        # Security settings that an activation can only check: macOS changes them only with the login
+        # password, which not even root can replace, and ignores askForPasswordDelay in `defaults`.
+        # The order is after lib.mkAfter of the other modules, so a message is the last output of an activation
+        (lib.mkOrder 2000 ''
+          echo >&2 "🔍 Checking the security settings that need your password..."
+          if [[ "$(launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- sysadminctl -screenLock status 2>&1)" != *"delay is immediate"* ]]; then
+            echo >&2 "❌ The screen does not lock immediately. Run: sysadminctl -screenLock immediate -password -"
+          fi
+          if [[ "$(fdesetup status)" != *"FileVault is On"* ]]; then
+            echo >&2 "❌ FileVault is off. Turn it on in System Settings > Privacy & Security"
+          fi
+        '')
+      ];
 
     defaults = {
       loginwindow.GuestEnabled = false; # Disable the guest account
