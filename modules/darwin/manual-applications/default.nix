@@ -11,6 +11,7 @@ let
     if [ ! -e ${lib.escapeShellArg application.path} ]; then
       printf >&2 '⚠️  Please download and install %s from: %s\n' \
         ${lib.escapeShellArg name} ${lib.escapeShellArg application.source}
+      applicationMissing=true
     fi
   '';
 in
@@ -54,7 +55,7 @@ in
       Applications that this configuration expects but does not install, so they have to be
       installed by hand. The name is the one shown in the message.
 
-      Every activation reports the ones that are missing and does not mention the others.
+      Every activation reports the ones that are missing, or that none is missing.
     '';
   };
 
@@ -62,7 +63,11 @@ in
     # A missing application is only reported, so it never aborts an activation
     system.activationScripts.postActivation.text = lib.mkAfter ''
       echo >&2 "🔍 Checking the applications that have to be installed by hand..."
+      applicationMissing=false
       ${lib.concatStrings (lib.mapAttrsToList reportIfMissing cfg)}
+      if [ "$applicationMissing" = false ]; then
+        echo >&2 "No application is missing"
+      fi
     '';
   };
 }

@@ -128,11 +128,17 @@
         # The order is after lib.mkAfter of the other modules, so a message is the last output of an activation
         (lib.mkOrder 2000 ''
           echo >&2 "🔍 Checking the security settings that need your password..."
+          securitySettingWrong=false
           if [[ "$(launchctl asuser "$(id -u -- ${user})" sudo --user=${user} -- sysadminctl -screenLock status 2>&1)" != *"delay is immediate"* ]]; then
             echo >&2 "❌ The screen does not lock immediately. Run: sysadminctl -screenLock immediate -password -"
+            securitySettingWrong=true
           fi
           if [[ "$(fdesetup status)" != *"FileVault is On"* ]]; then
             echo >&2 "❌ FileVault is off. Turn it on in System Settings > Privacy & Security"
+            securitySettingWrong=true
+          fi
+          if [ "$securitySettingWrong" = false ]; then
+            echo >&2 "No security setting needs a change"
           fi
         '')
       ];
