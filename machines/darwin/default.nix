@@ -16,6 +16,7 @@ in
 {
   imports = [
     ../../modules/cachix
+    ../../modules/darwin/manual-applications
     ./system.nix
   ];
   nix-homebrew = {
