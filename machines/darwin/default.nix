@@ -109,13 +109,15 @@ in
 
   services.tailscale.enable = true;
 
-  # Raise the open file limit for all processes (macOS default soft limit is 256)
+  # Raise the open file limit (macOS starts processes with a soft limit of 256).
+  # The first value also caps each process, the second the whole system: keep the
+  # first at half, so that one process cannot use up all files of the system.
   launchd.daemons.limit-maxfiles.serviceConfig = {
     ProgramArguments = [
       "/bin/launchctl"
       "limit"
       "maxfiles"
-      "524288"
+      "262144"
       "524288"
     ];
     RunAtLoad = true;
