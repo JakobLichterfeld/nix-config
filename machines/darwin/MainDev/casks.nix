@@ -16,7 +16,6 @@
   }
   { name = "android-commandlinetools"; }
   { name = "android-platform-tools"; }
-  # { name = "flutter"; } # we currently use Flutter Version Management (FVM) to manage the global flutter version
   { name = "iloader"; } # iOS Sideloading Companion
   { name = "impactor"; } # iOS Sideloading Companion
   { name = "idevice-pair"; } # Generate pair records for iOS devices

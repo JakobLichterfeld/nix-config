@@ -64,15 +64,9 @@ in
     url = machinesSensitiveVars.MainDev.githubRunnerUrl; # org URL for an org-wide runner, repo URL for a repo runner
     tokenFile = "/run/github-runner-${cfg.name}/registration-token"; # minted by the daemon below; /run is cleared on boot, so no token outlives a reboot; the module's WatchPaths starts the runner when this file changes while it is not running, e.g. between failed registration attempts, but never restarts a running one
     replace = true; # registration only runs while the state dir has no .runner file; after losing it, the runner name still exists on GitHub and an unattended registration without --replace fails
+    # Only what an action needs outside of the dev shell, which brings the tools of the project
     extraPackages = [
-      pkgs.yq-go # subosito/flutter-action reads flutter-version-file with `yq eval` (mikefarah syntax); macOS ships no yq
       pkgs.gnupg # codecov/codecov-action verifies its CLI download with gpg; macOS ships no gpg
-      pkgs.treefmt
-      pkgs.shellcheck
-      pkgs.shfmt
-      pkgs.prettier
-      pkgs.clang-tools # clang-format
-      pkgs.ruff
     ];
     # Workaround: nix-darwin's github-runner service.nix sets `KeepAlive = { Crashed = false; } // mkIf cfg.ephemeral { … }`;
     # `//` copies mkIf's `_type`/`condition` into the attrset, so with ephemeral = false the whole KeepAlive is discarded
