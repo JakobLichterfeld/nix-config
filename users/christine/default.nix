@@ -7,8 +7,6 @@
   ...
 }:
 {
-  nix.settings.trusted-users = [ "christine" ];
-
   users = {
     users = {
       christine = {
@@ -21,7 +19,6 @@
           "wheel"
           "users"
           "video"
-          "podman"
           "input"
           "media"
           (lib.toLower machinesSensitiveVars.OperatingCompany.name)
