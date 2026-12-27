@@ -104,6 +104,27 @@
 
       manualSensitiveDarwin = import ./machines/darwin/manualSensitive.nix;
       manualSensitiveDarwinMainDev = import ./machines/darwin/MainDev/manualSensitive.nix;
+
+      deployRsOverlay = final: prev: {
+        # Built from source, as no binary cache has it: deploy-rs 1.0.0 from nixpkgs lacks the fix for
+        # auto rollbacks that get cut off (https://github.com/serokell/deploy-rs/issues/411).
+        deploy-rs =
+          prev.lib.warnIf (prev.lib.versionOlder "1.0.0" prev.deploy-rs.version)
+            "nixpkgs now has deploy-rs ${prev.deploy-rs.version}: use it instead of the flake input, see flake.nix"
+            (
+              inputs.deploy-rs.packages.${prev.stdenv.hostPlatform.system}.deploy-rs.overrideAttrs (old: {
+                # Nix also passes `--store` on to the local Nix daemon, which rejects it with a warning
+                # on every deploy. The environment variable sets the same store without being passed on.
+                postPatch =
+                  (old.postPatch or "")
+                  + ''
+                    substituteInPlace src/push.rs --replace-fail \
+                      $'.arg("--store")\n            .arg(&store_address)' \
+                      '.env("NIX_REMOTE", &store_address)'
+                  '';
+              })
+            );
+      };
     in
     {
       darwinConfigurations."MainDev" = inputs.nix-darwin-unstable.lib.darwinSystem {
@@ -116,6 +137,7 @@
         modules = [
           {
             nixpkgs.overlays = [
+              deployRsOverlay
               (final: prev: {
                 memmon = prev.callPackage ./pkgs/memmon { };
               })
@@ -238,16 +260,7 @@
         let
           pkgs = import nixpkgs {
             inherit system;
-            overlays = [
-              (final: prev: {
-                # Built from source, as no binary cache has it: deploy-rs 1.0.0 from nixpkgs lacks the fix for
-                # auto rollbacks that get cut off (https://github.com/serokell/deploy-rs/issues/411).
-                deploy-rs =
-                  prev.lib.warnIf (prev.lib.versionOlder "1.0.0" prev.deploy-rs.version)
-                    "nixpkgs now has deploy-rs ${prev.deploy-rs.version}: use it instead of the flake input, see flake.nix"
-                    inputs.deploy-rs.packages.${prev.stdenv.hostPlatform.system}.deploy-rs;
-              })
-            ];
+            overlays = [ deployRsOverlay ];
           };
           sudo-keep-alive-wrapper = pkgs.writeShellApplication {
             name = "sudo-keep-alive-wrapper";

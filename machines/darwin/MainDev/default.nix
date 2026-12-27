@@ -106,6 +106,6 @@ in
     ++ [
       # Used by `nix run .#deployMainServer` and not in any binary cache. Being part of the
       # system keeps garbage collection from forcing a rebuild from source on the next deploy.
-      inputs.deploy-rs.packages."${pkgs.stdenv.hostPlatform.system}".deploy-rs
+      pkgs.deploy-rs
     ];
 }
