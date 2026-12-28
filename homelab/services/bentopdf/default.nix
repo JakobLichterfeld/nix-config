@@ -53,10 +53,20 @@ in
       caddy = {
         enable = true;
         # Reuse the shared wildcard ACME certificate for baseDomain instead of
-        # letting Caddy provision its own; the module's file_server/SPA config
-        # is merged in via types.lines and stays untouched.
+        # letting Caddy provision its own.
         virtualHost.useACMEHost = homelab.baseDomain;
       };
     };
+    # The Office conversion runs LibreOffice as WASM and needs SharedArrayBuffer,
+    # which browsers only expose to cross-origin isolated pages.
+    # Set on the Caddy virtual host directly: the bentopdf module passes its
+    # caddy.virtualHost option on with mkDefault, so an extraConfig set there
+    # would be dropped in favour of the module's own.
+    services.caddy.virtualHosts."${cfg.url}".extraConfig = ''
+      header {
+        Cross-Origin-Opener-Policy same-origin
+        Cross-Origin-Embedder-Policy require-corp
+      }
+    '';
   };
 }
