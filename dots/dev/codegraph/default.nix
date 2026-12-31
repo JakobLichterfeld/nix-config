@@ -5,8 +5,22 @@
   ...
 }:
 let
-  codegraph = pkgs.callPackage ./package.nix { };
-  instructionsFor = pkgs.callPackage ./instructions.nix { };
+  # Upstream supports only Node.js >=20 <25 and ships 24. nixpkgs runs it with its default Node.js
+  # instead, which is newer, and codegraph refuses to start with that. The build fails as soon as it
+  # does start with that, so that this override does not outlive its reason.
+  codegraphWithSupportedNode =
+    (pkgs.codegraph.override { nodejs-slim = pkgs.nodejs-slim_24; }).overrideAttrs {
+      doInstallCheck = pkgs.nodejs-slim != pkgs.nodejs-slim_24;
+      installCheckPhase = ''
+        if ${lib.getExe pkgs.codegraph} --version; then
+          echo "codegraph now starts with the default Node.js of nixpkgs: remove this override, see dots/dev/codegraph/default.nix" >&2
+          exit 1
+        fi
+      '';
+    };
+
+  codegraph = pkgs.callPackage ./package.nix { codegraph = codegraphWithSupportedNode; };
+  instructionsFor = pkgs.callPackage ./instructions.nix { codegraph = codegraphWithSupportedNode; };
 
   mcpServer = {
     command = lib.getExe codegraph;
