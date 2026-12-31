@@ -3,6 +3,11 @@ let
   secretsBasePath = ./../../../../secrets;
 in
 {
+  age.secrets.bingWebmasterApiKey = lib.mkIf config.homelab.services.search-submission.enable {
+    file = secretsBasePath + /bingWebmasterApiKey.age; # content: see homelab.services.search-submission.bingApiKeyFile
+    # cd secrets && EDITOR=nano agenix -e bingWebmasterApiKey.age -i ~/.config/age/jakob_pq.age
+  };
+
   age.secrets.changedetectionEnv = lib.mkIf config.homelab.services.changedetection-io.enable {
     file = secretsBasePath + /changedetectionEnv.age; # content: see homelab.services.changedetection-io.secretEnvironmentFile
     # cd secrets && EDITOR=nano agenix -e changedetectionEnv.age -i ~/.config/age/jakob_pq.age
@@ -111,6 +116,13 @@ in
     file = secretsBasePath + /sambaPasswordChristine.age; # content: see homelab.samba.sambaUsers.*.passwordFile
     # cd secrets && EDITOR=nano agenix -e sambaPasswordChristine.age -i ~/.config/age/jakob_pq.age
   };
+
+  age.secrets.searchConsoleServiceAccount =
+    lib.mkIf config.homelab.services.search-submission.enable
+      {
+        file = secretsBasePath + /searchConsoleServiceAccount.age; # content: see homelab.services.search-submission.googleServiceAccountFile
+        # cd secrets && EDITOR=nano agenix -e searchConsoleServiceAccount.age -i ~/.config/age/jakob_pq.age
+      };
 
   age.secrets.smtpPassword = lib.mkIf config.email.enable {
     file = secretsBasePath + /smtpPassword.age; # content: see email.smtpPasswordPath

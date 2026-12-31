@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="empty">
+  <h2>The list is being created</h2>
+  <p>The first run starts by itself and reads the whole site. This takes a few minutes.</p>
+  <p>If it was interrupted, the next one starts at about {{ next_run }}.</p>
+  <p><a class="button" href="{{ url_for('index') }}">Reload</a></p>
+</section>
+{% endblock %}

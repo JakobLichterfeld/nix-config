@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "search-submission"
+version = "1.0.0"
+description = "Submits new, changed and removed pages of a website to search engines"
+requires-python = ">=3.12"
+dependencies = [
+  "flask",
+  "google-auth",
+  "prometheus-client",
+  "requests",
+  "waitress",
+]
+
+[project.scripts]
+search-submission = "search_submission.__main__:main"
+
+[tool.setuptools]
+packages = ["search_submission"]
+
+[tool.setuptools.package-data]
+search_submission = ["static/*", "templates/*"]

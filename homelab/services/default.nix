@@ -133,6 +133,7 @@ in
     ./professional/matomo
     ./professional/open-seo
     ./professional/postiz
+    ./professional/search-submission
     ./professional/umami
     ./prometheus
     ./stirling-pdf

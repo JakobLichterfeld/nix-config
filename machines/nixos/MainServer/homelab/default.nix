@@ -335,6 +335,16 @@ in
         homepage.category = "${machinesSensitiveVars.OperatingCompany.name}";
       };
 
+      search-submission = {
+        enable = true;
+        siteUrl = machinesSensitiveVars.OperatingCompany.website.url;
+        bingApiKeyFile = config.age.secrets.bingWebmasterApiKey.path;
+        googleServiceAccountFile = config.age.secrets.searchConsoleServiceAccount.path;
+        mailSender = config.email.accounts.professional.fromAddress;
+        mailRecipient = "${machinesSensitiveVars.OperatingCompany.searchSubmission.mailRecipient}";
+        homepage.category = "${machinesSensitiveVars.OperatingCompany.name}";
+      };
+
       umami = {
         enable = true;
         appSecretFile = config.age.secrets.umamiAppSecretFile.path;

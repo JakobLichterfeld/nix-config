@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="dark light">
+    <meta name="robots" content="noindex">
+    <title>{% block title %}Submissions{% endblock %}</title>
+    <link rel="icon" href="{{ asset('icon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('app.css') }}">
+    <script src="{{ asset('theme.js') }}"></script>
+    <script src="{{ asset('app.js') }}" defer></script>
+  </head>
+  <body>
+    <header class="top">
+      <div>
+        <h1><a href="{{ url_for('index') }}">Submissions</a></h1>
+        {% block status %}
+        {% endblock %}
+      </div>
+      <button type="button" class="icon-button" id="theme" hidden>
+        <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path class="fill" d="M10 3.5a6.5 6.5 0 0 1 0 13z"/></svg>
+        <span class="sr">Switch theme</span>
+      </button>
+    </header>
+    <main id="main">
+      {% block content %}
+      {% endblock %}
+    </main>
+    <div id="toast" class="toast" role="status" aria-live="polite">{% block notice %}{% endblock %}</div>
+  </body>
+</html>

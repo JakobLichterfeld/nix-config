@@ -1,0 +1,98 @@
+{% macro check_icon() %}
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="m4.5 10.5 3.6 3.6 7.4-8.2"/></svg>
+{%- endmacro %}
+
+{% macro open_icon() %}
+<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 4.5H4.5v11h11V12M11.5 4.5h4v4M15 5l-6 6"/></svg>
+{%- endmacro %}
+
+{# A rough distance, with the exact time on hover. #}
+{% macro time(moment, now) %}
+{% set at = moment | local %}
+<time datetime="{{ at.isoformat(timespec='seconds') }}" title="{{ at.day }} {{ at.strftime('%b %Y, %H:%M') }}">{{ moment | ago(now) }}</time>
+{%- endmacro %}
+
+{# A number at the top, linked to its section if there is something to see. #}
+{% macro card(engine, count, hint, has_section=true) %}
+{% set content %}
+<span class="name">{{ engine | capitalize }}</span>
+<span class="count">{{ count }}</span>
+<span class="hint">{{ hint }}</span>
+{% endset %}
+{% if count and has_section %}
+<a class="card" data-empty="false" href="#{{ engine }}">{{ content }}</a>
+{% else %}
+<div class="card" data-empty="{{ 'false' if count else 'true' }}">{{ content }}</div>
+{% endif %}
+{% endmacro %}
+
+{# The button that marks an entry as done or reopens it. The caller provides its label. #}
+{% macro entry_form(action, engine, page, class) %}
+<form method="post" action="{{ url_for(action) }}" data-action="{{ action }}">
+  <input type="hidden" name="engine" value="{{ engine }}">
+  <input type="hidden" name="url" value="{{ page.url }}">
+  <input type="hidden" name="revision" value="{{ page.revision }}">
+  <button class="{{ class }}">{{ caller() }}<span class="sr">: {{ page.title or page.url | page_path }}</span></button>
+</form>
+{% endmacro %}
+
+{# What Google said about a page. #}
+{% macro google_facts(checked, now) %}
+{% if checked is none or checked.coverage is none %}
+<li>not checked yet</li>
+{% else %}
+<li>{% if checked.last_crawl is none %}never crawled{% else %}crawled {{ time(checked.last_crawl, now) }}{% endif %}</li>
+{% if checked.coverage %}
+<li>{{ checked.coverage }}</li>
+{% endif %}
+{% endif %}
+{% endmacro %}
+
+{# The open entries of one engine. #}
+{% macro rows(engine, pages, view) %}
+<ul class="rows">
+  {% for page in pages %}
+  {% set checked = view.inspections.get(page.url) %}
+  <li class="row" data-url="{{ page.url }}">
+    <div class="what">
+      <p class="title">{{ page.title or page.url | page_path }}</p>
+      <p class="path"><a href="{{ page.url }}" target="_blank" rel="noopener">{{ page.url | page_path }}</a></p>
+      <ul class="facts">
+        <li>{{ "removed" if page.removed else "changed" }} {{ time(page.revision, view.now) }}</li>
+        {% if engine == "google" %}
+        {{ google_facts(checked, view.now) }}
+        {% endif %}
+      </ul>
+    </div>
+    <div class="actions">
+      {% if engine == "brave" %}
+      <a class="button primary" href="https://search.brave.com/submit-url" target="_blank" rel="noopener" data-copy="{{ page.url }}">{{ open_icon() }}<span>Copy &amp; open</span></a>
+      {% elif checked and checked.link and not page.removed %}
+      <a class="button primary" href="{{ checked.link }}" target="_blank" rel="noopener">{{ open_icon() }}<span>Search Console</span></a>
+      {% endif %}
+      {% call entry_form("done", engine, page, "button done") %}{{ check_icon() }}<span>Mark as done</span>{% endcall %}
+    </div>
+  </li>
+  {% endfor %}
+</ul>
+{% endmacro %}
+
+{# The section of one engine. Removed pages come last and with their own explanation. #}
+{% macro engine_section(engine, pages, view, intro, removed_intro) %}
+{% set current = pages | rejectattr("removed") | list %}
+{% set removed = pages | selectattr("removed") | list %}
+<section class="engine" id="{{ engine }}" data-engine="{{ engine }}" aria-labelledby="{{ engine }}-title">
+  <h2 id="{{ engine }}-title">{{ engine | capitalize }}</h2>
+  {% if current %}
+  <p class="intro">{{ intro }}</p>
+  {{ rows(engine, current, view) }}
+  {% endif %}
+  {% if removed %}
+  <div class="group">
+    <h3>Removed</h3>
+    <p class="intro">{{ removed_intro }}</p>
+    {{ rows(engine, removed, view) }}
+  </div>
+  {% endif %}
+</section>
+{% endmacro %}

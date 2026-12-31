@@ -22,7 +22,8 @@ options = []
 
 [formatter.prettier]
 command = "prettier"
-excludes = []
+# Jinja templates: prettier does not know their statements and breaks lines inside of them
+excludes = ["*/search_submission/templates/*"]
 includes = ["*.cjs", "*.css", "*.html", "*.js", "*.json", "*.json5", "*.jsx", "*.md", "*.mdx", "*.mjs", "*.scss", "*.ts", "*.tsx", "*.vue", "*.yaml", "*.yml"]
 options = ["--write"]
 

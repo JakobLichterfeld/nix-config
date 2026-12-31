@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+{% from "macros.html" import card, check_icon, engine_section, entry_form, time %}
+
+{% set brave, google, bing = view.open["brave"], view.open["google"], view.open["bing"] %}
+{% set total = brave | length + google | length %}
+{% set faults = view.last_run.faults if view.last_run else [] %}
+
+{% block title %}{% if total %}({{ total }}) {% endif %}Submissions{% endblock %}
+
+{% block status %}
+{% if view.last_run %}
+<p class="status" data-state="{{ 'bad' if faults or view.overdue else 'good' }}">
+  {{ "Last run failed" if faults else "Overdue, last run" if view.overdue else "Last run" }}
+  {{ time(view.last_run.finished_at, view.now) }}
+  <span class="dot-sep">next at about {{ view.next_run }}</span>
+</p>
+{% else %}
+<p class="status" data-state="idle">First run not finished yet</p>
+{% endif %}
+{% endblock %}
+
+{% block content %}
+{% if faults %}
+<section class="faults" aria-labelledby="faults">
+  <h2 id="faults">The last run failed</h2>
+  <ul>
+    {% for fault in faults %}
+    <li>{{ fault }}</li>
+    {% endfor %}
+  </ul>
+  <p>None of this counts as done, the next run tries again.</p>
+</section>
+{% endif %}
+
+<section class="cards" aria-label="Overview">
+  {{ card("brave", brave | length, "for you to submit" if brave else "nothing to do") }}
+  {{ card("google", google | length, "waiting for a crawl" if google else "nothing open") }}
+  {{ card("bing", bing | length, "in the next run" if bing else "runs automatically", has_section=false) }}
+</section>
+
+{% if view.page_problems %}
+<section class="engine" aria-labelledby="page-problems">
+  <h2 id="page-problems">Pages with problems</h2>
+  <p class="intro">The other pages are not affected. An entry disappears by itself once its page is fine again.</p>
+  <ul class="rows">
+    {% for problem in view.page_problems %}
+    <li class="row">
+      <div class="what">
+        <p class="title"><a href="{{ problem.url }}" target="_blank" rel="noopener">{{ problem.url | page_path }}</a></p>
+        <ul class="facts">
+          <li>{{ problem.text }}</li>
+          <li>noticed {{ time(problem.since, view.now) }}</li>
+        </ul>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endif %}
+
+{% if brave %}
+{{ engine_section("brave", brave, view,
+  "The button copies the URL and opens the form. Paste it there, submit, then mark it as done here.",
+  "These pages no longer exist. The same form takes them out of the index.") }}
+{% endif %}
+{% if google %}
+{{ engine_section("google", google, view,
+  "Entries disappear by themselves once Google has crawled the page. To speed it up, request indexing in the Search Console.",
+  "Nothing to do here: Google notices it with the next crawl.") }}
+{% endif %}
+
+{% if not total and not view.page_problems %}
+<section class="empty">
+  <div class="badge">{{ check_icon() }}</div>
+  <h2>{{ "Nothing for you to do" if bing or faults else "Everything is submitted" }}</h2>
+  <p>New, changed and removed pages appear here by themselves.</p>
+</section>
+{% endif %}
+
+{% if view.ticked %}
+<details class="ticked" id="ticked">
+  <summary>Recently done</summary>
+  <ul class="rows">
+    {% for entry in view.ticked %}
+    <li class="row small">
+      <div class="what">
+        <p class="title">{{ entry.page.title or entry.page.url | page_path }}</p>
+        <ul class="facts">
+          <li>{{ entry.engine | capitalize }}</li>
+          <li>done {{ time(entry.done_at, view.now) }}</li>
+        </ul>
+      </div>
+      <div class="actions">{% call entry_form("undo", entry.engine, entry.page, "button") %}Reopen{% endcall %}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</details>
+{% endif %}
+{% endblock %}
+
+{% block notice %}
+{% if notice == "done" %}
+<p data-kind="ok">Marked as done.</p>
+{% elif notice == "reopened" %}
+<p data-kind="ok">Reopened.</p>
+{% elif notice == "changed" %}
+<p data-kind="warn">The entry has changed in the meantime. The list shows its current state.</p>
+{% endif %}
+{% endblock %}
