@@ -127,8 +127,12 @@ in
 
         # --fail-with-body: exit non-zero on HTTP errors, but keep the
         # provider's error message in the journal.
-        ${pkgs.curl}/bin/curl -sS --fail-with-body "$UPDATE_URL/?hostname=$DOMAIN''${IPV4_PARAM}''${IPV6_PARAM}" \
-          --header "Authorization: Token $DDNS_TOKEN"
+        # The token goes through stdin (--header @-), because command line
+        # arguments are visible to every local user in the process list.
+        # printf is a shell builtin, so it does not expose the token either.
+        printf 'Authorization: Token %s\n' "$DDNS_TOKEN" \
+          | ${pkgs.curl}/bin/curl -sS --fail-with-body --header @- \
+            "$UPDATE_URL/?hostname=$DOMAIN''${IPV4_PARAM}''${IPV6_PARAM}"
       '';
     };
 
