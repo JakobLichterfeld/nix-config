@@ -51,7 +51,8 @@ with pkgs;
   binwalk
 
   # Remote desktop
-  freerdp
+  # Without its server: that uses an API of macOS 15.4, which the default SDK of nixpkgs lacks
+  (freerdp.override { buildServer = false; })
   scrcpy # Android screen mirroring
 
 ]
