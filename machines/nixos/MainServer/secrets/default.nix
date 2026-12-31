@@ -87,6 +87,11 @@ in
     # cd secrets && EDITOR=nano agenix -e postizEnv.age -i ~/.config/age/jakob_pq.age
   };
 
+  age.secrets.professionalSmtpPassword = lib.mkIf config.email.enable {
+    file = secretsBasePath + /professionalSmtpPassword.age; # content: see email.accounts.<name>.smtpPasswordPath
+    # cd secrets && EDITOR=nano agenix -e professionalSmtpPassword.age -i ~/.config/age/jakob_pq.age
+  };
+
   age.secrets.resticPassword = lib.mkIf config.homelab.services.backup.enable {
     file = secretsBasePath + /resticPassword.age; # content: see homelab.services.backup.passwordFile
     # cd secrets && EDITOR=nano agenix -e resticPassword.age -i ~/.config/age/jakob_pq.age
@@ -107,10 +112,9 @@ in
     # cd secrets && EDITOR=nano agenix -e sambaPasswordChristine.age -i ~/.config/age/jakob_pq.age
   };
 
-  age.secrets.smtpPassword = lib.mkIf config.programs.msmtp.enable {
+  age.secrets.smtpPassword = lib.mkIf config.email.enable {
     file = secretsBasePath + /smtpPassword.age; # content: see email.smtpPasswordPath
     # cd secrets && EDITOR=nano agenix -e smtpPassword.age -i ~/.config/age/jakob_pq.age
-    owner = lib.mkIf config.services.matomo.enable "matomo"; # matomo-archive-processing runs scheduled tasks as the matomo user and invokes msmtp/sendmail, which reads this file via passwordeval; without this it fails with "Permission denied" and the oneshot exits non-zero
   };
 
   age.secrets.syncthingGuiPassword = lib.mkIf config.services.syncthing.enable {

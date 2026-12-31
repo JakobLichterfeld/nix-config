@@ -214,6 +214,11 @@ in
     smtpServer = machinesSensitiveVars.Mail.smtpServer;
     smtpUsername = machinesSensitiveVars.Mail.smtpUsername;
     smtpPasswordPath = config.age.secrets.smtpPassword.path;
+    accounts.professional = {
+      fromAddress = machinesSensitiveVars.OperatingCompany.mail.fromAddress;
+      smtpServer = machinesSensitiveVars.OperatingCompany.mail.smtpServer;
+      smtpPasswordPath = config.age.secrets.professionalSmtpPassword.path;
+    };
   };
 
   services.nvme-thermal-management = {

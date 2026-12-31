@@ -30,13 +30,6 @@ let
     tag = customAlertsVersion;
     hash = "sha256-kOUQ4m5JCcW3MfvMbZdQlRkII/8IsMl4eb7rMW4E0IA=";
   };
-
-  # Matomo sends mail through PHP mail() -> msmtp (see modules/email). msmtp
-  # authenticates against the provider as config.email.fromAddress, so Matomo's
-  # default sender (noreply@<hostname>) would not match the authenticated
-  # identity: the provider rewrites the From header and the mismatch gets the
-  # mail flagged as spam. Use the transport's identity as the sender instead.
-  noreplyEmailAddress = lib.optionalString config.email.enable config.email.fromAddress;
 in
 {
   options.homelab.services.${service} = {
@@ -116,6 +109,17 @@ in
         '';
         example = "/run/secrets/matomo-cloudflared";
       };
+    };
+    noreplyEmailAddress = lib.mkOption {
+      type = lib.types.nullOr lib.types.str;
+      description = ''
+        Sender of all mails, or null for Matomo's own default `noreply@<hostname>`. Matomo sends
+        through PHP mail() and thus through the sendmail of the system, which has to be able to
+        authenticate as this address: the provider rewrites the From header of any other one,
+        and the mismatch gets the mail flagged as spam. The recipients are set in the UI.
+      '';
+      default = null;
+      example = "noreply@example.com";
     };
     secretRestartTriggers = homelabLib.mkSecretRestartTriggersOption;
     blackbox.targets = homelabLib.mkBlackboxTargetsOption {
@@ -202,7 +206,7 @@ in
 
           # Use awk to build the correct final config
           ${pkgs.gawk}/bin/awk -v fqdn="${cfg.cloudflared.fqdn}" -v url="${cfg.url}" \
-                -v noreply_email="${noreplyEmailAddress}" \
+                -v noreply_email="${toString cfg.noreplyEmailAddress}" \
                 -v db_host="localhost" \
                 -v db_username="matomo" \
                 -v db_name="matomo" \

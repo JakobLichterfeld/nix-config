@@ -309,6 +309,7 @@ in
       matomo = {
         enable = true;
         enableConsole = true;
+        noreplyEmailAddress = config.email.accounts.professional.fromAddress;
         homepage.category = "${machinesSensitiveVars.OperatingCompany.name}";
         cloudflared = {
           fqdn = "${machinesSensitiveVars.OperatingCompany.statsA.fqdn}";

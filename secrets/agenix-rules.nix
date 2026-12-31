@@ -87,6 +87,10 @@ in
     jakob
     MainServer
   ];
+  "professionalSmtpPassword.age".publicKeys = [
+    jakob
+    MainServer
+  ];
   "resticPassword.age".publicKeys = [
     jakob
     MainServer
