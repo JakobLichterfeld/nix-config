@@ -11,12 +11,12 @@ let
   cfg = config.homelab.services.${service};
   homelab = config.homelab;
   postiz-image = "ghcr.io/gitroomhq/postiz-app";
-  postiz-version = "v2.31.0";
+  postiz-version = "v2.33.0";
   # Digest and hash of the image, both change with the version. To get them, run this
   # in the repository with VERSION replaced and copy imageDigest and hash from its output:
   # nix run --inputs-from . nixpkgs#nix-prefetch-docker -- --image-name ghcr.io/gitroomhq/postiz-app --image-tag VERSION --os linux --arch amd64
-  postiz-image-digest = "sha256:60ea50479116d319b1feda4a74398492c251a5cae0cc1b9a1889ca64aa017397";
-  postiz-image-hash = "sha256-dP7RVfKeQx0y0ktIXuAdRZ2TCdL4T/7tzR+CAWp66Eg=";
+  postiz-image-digest = "sha256:620e965d7633a631a1acbe004d232ad8a9406082f76aad822c055e4ea18ef75b";
+  postiz-image-hash = "sha256-mxQCR0TW1hwkCmFZ1+RybOunRu7oJMnMRckQWgmAZic=";
 in
 {
   options.homelab.services.${service} = {
