@@ -404,7 +404,7 @@ in
         usbStorageMetrics = false;
       };
 
-      stirling-pdf.enable = true;
+      stirling-pdf.enable = false;
       bentopdf.enable = true;
 
       syncthing.enable = false;

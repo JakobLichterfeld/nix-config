@@ -30,7 +30,7 @@ in
     };
     url = lib.mkOption {
       type = lib.types.str;
-      default = "pdf.${homelab.baseDomain}";
+      default = "${service}.${homelab.baseDomain}";
     };
     listenPort = lib.mkOption {
       type = lib.types.int;

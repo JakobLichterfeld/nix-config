@@ -19,7 +19,7 @@ in
     # hence no stateDir/backup target.
     url = lib.mkOption {
       type = lib.types.str;
-      default = "pdf-bento.${homelab.baseDomain}";
+      default = "pdf.${homelab.baseDomain}";
     };
     homepage.name = lib.mkOption {
       type = lib.types.str;
