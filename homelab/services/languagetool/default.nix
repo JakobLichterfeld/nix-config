@@ -73,6 +73,11 @@ in
           reverse_proxy http://${cfg.listenAddress}:${toString config.services.languagetool.port}
         }
 
+        handle /favicon.svg {
+          root * ${./web}
+          file_server
+        }
+
         handle {
           header Content-Type "text/html"
           respond <<EOF
@@ -80,6 +85,7 @@ in
             <html>
             <head>
               <title>LanguageTool</title>
+              <link rel="icon" href="/favicon.svg" type="image/svg+xml">
               <style>
                 body { font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; background-color: #121212; color: #e0e0e0; }
                 .container { text-align: center; padding: 2em; border: 1px solid #333; border-radius: 8px; background-color: #1e1e1e; }
