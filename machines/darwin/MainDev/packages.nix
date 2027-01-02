@@ -8,7 +8,7 @@ with pkgs;
   # Development tools
   docker
   docker-compose
-  # john # disabled because of Avast quarantine
+  john
   shellcheck
   shfmt
   actionlint # Static checker for GitHub Actions workflow files
